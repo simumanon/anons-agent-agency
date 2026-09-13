@@ -78,11 +78,12 @@ const PROCESS = [
   ["04", "Grow", "We optimise toward market-top, charging only for what helps."],
 ];
 
+/* Proven growth record — Anon's results across roles (manager & client work), not a promise. */
 const PROOF = [
   { value: 8, suffix: "×", label: "Return on ad spend" },
   { prefix: "$0.01", label: "Cost per click" },
   { value: 100, suffix: "+", label: "Calls generated / day" },
-  { prefix: "1Cr BDT", label: "Client run-rate" },
+  { prefix: "1Cr BDT", label: "Run-rate scaled" },
 ];
 
 const STACK = [
@@ -199,9 +200,11 @@ export default function Page() {
         <Marquee items={["RESEARCH", "STRATEGY", "WEBSITES", "BRANDING", "AI SUPPORT", "SOCIAL OPS", "ADS", "GROWTH", "24/7", "VALUE-BASED"]} />
       </section>
 
-      {/* Stats */}
+      {/* Stats — Anon's proven growth track record */}
       <section className="container-x section-pad">
-        <div className="grid gap-6 grid-cols-2 md:grid-cols-4">
+        <span className="text-xs font-bold uppercase tracking-widest text-accent-ink">Track record</span>
+        <p className="mt-2 text-lg text-muted">Results Anon has delivered across client work and leadership roles — proof of method, not a promise of your exact numbers.</p>
+        <div className="mt-8 grid gap-6 grid-cols-2 md:grid-cols-4">
           {PROOF.map((s, i) => (
             <Reveal key={s.label} delay={i * 0.05} className="rounded-lg border-2 border-line bg-white p-8 hover:shadow-hover">
               <p className="font-heading text-5xl md:text-6xl font-black tabular text-ink">
