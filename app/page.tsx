@@ -171,7 +171,9 @@ export default function Page() {
           <br />
           <span className="text-accent">for businesses.</span>
           <br />
-          We work with,
+          We work with
+          <br />
+          your business,
           <br />
           to reach
           <br />
