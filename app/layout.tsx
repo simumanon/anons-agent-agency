@@ -4,7 +4,7 @@ import type { Metadata, Viewport } from "next";
 
 const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-archivo",
 });
 const space = Space_Grotesk({
@@ -25,7 +25,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e0e12",
+  themeColor: "#fbfbfb",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
