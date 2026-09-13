@@ -1,6 +1,5 @@
 import {
   Bot,
-  Brain,
   ArrowRight,
   Workflow,
   Megaphone,
@@ -10,7 +9,6 @@ import {
   Mail,
   Phone,
   ArrowUpRight,
-  Rocket,
 } from "lucide-react";
 import { Reveal, Counter, Marquee } from "@/components/motion";
 
@@ -25,57 +23,51 @@ const NAV = [
 
 const HERO_TAGS = ["Research", "Execution", "Growth", "Trust"];
 
-/* The six engines, from the policy. */
+/* The merged umbrella — 5 concrete service lines, framed by research/consumer-focus/growth. */
 const SERVICES = [
   {
     n: "01",
-    icon: Brain,
-    title: "Research & Strategy",
-    desc: "We analyse a client's business, find the gaps, plan improvements, validate the plan, then apply it — including growth planning and strategy.",
-    tag: "Analyse · Plan · Validate",
+    icon: Globe,
+    title: "Web & App Development",
+    desc: "Landing pages to large portals — custom-coded or CMS-based, built with performance, SEO and UX in mind.",
+    tag: "IT · Development · SEO",
   },
   {
     n: "02",
-    icon: Megaphone,
-    title: "Consumer-Focused Execution",
-    desc: "Marketing and operations built around what the target customer needs. Fulfil the consumer's need and they come to the business on their own.",
-    tag: "Sales · Quality · Saving time",
+    icon: Workflow,
+    title: "CRM & Automation",
+    desc: "Lead auto-assignment, follow-up scheduling, full pipeline visibility — plus AI support with humans kept for crisis moments.",
+    tag: "CRM · Follow-up · AI",
   },
   {
     n: "03",
-    icon: Globe,
-    title: "Websites & Branding",
-    desc: "We build websites, build or redefine brands into a new dimension, and make the business visible to consumers to gain trust.",
-    tag: "Build · Rebrand · Get seen",
+    icon: PenTool,
+    title: "Social Media & Content Marketing",
+    desc: "Monthly calendars, daily posts, reels and visuals — tailored to your brand tone and market.",
+    tag: "Calendars · Posts · Reels",
   },
   {
     n: "04",
-    icon: Bot,
-    title: "AI Automation",
-    desc: "Customer support automated with AI, while keeping humans for crisis moments. Regular workflows automated so owners grow, not grind.",
-    tag: "AI support · Workflow",
+    icon: Megaphone,
+    title: "Paid & Performance Advertising",
+    desc: "Data-backed campaigns on Google, Facebook, Instagram and LinkedIn — built to bring sales, not just clicks.",
+    tag: "Google · Meta · LinkedIn",
   },
   {
     n: "05",
-    icon: PenTool,
-    title: "Social Media Ops",
-    desc: "We automate your social media: posts, replies to messages and comments, content — plus ads that are run and optimised, not set-and-forget.",
-    tag: "Post · Reply · Advertise",
-  },
-  {
-    n: "06",
-    icon: Rocket,
-    title: "Growth Focus",
-    desc: "Everything is aimed at one outcome — taking the business to the top of its market.",
-    tag: "One goal · Market top",
+    icon: Bot,
+    title: "Branding & Design Studio",
+    desc: "Logo, brand kit, pitch decks, story highlights and creatives — redefining your brand into a new dimension.",
+    tag: "Logo · Brand kit · Creatives",
   },
 ];
 
-const PROCESS = [
-  ["01", "Analyse", "We dig into your business to find the gaps."],
-  ["02", "Plan", "We map improvements and validate the plan first."],
-  ["03", "Apply", "We build, launch and run it — consumer-first."],
-  ["04", "Grow", "We optimise toward market-top, charging only for what helps."],
+/* The method behind the umbrella — research, strategy and consumer-focus run through everything. */
+const METHOD = [
+  ["Research", "We analyse your business and market to find the gaps and the plan."],
+  ["Strategy", "We validate improvements and growth planning before applying them."],
+  ["Consumer-first", "Fulfil the customer's need and they come to your business on their own."],
+  ["Grow", "We optimise toward the market top — charging only for what helps."],
 ];
 
 /* Proven growth record — Anon's results across roles (manager & client work), not a promise. */
@@ -175,8 +167,8 @@ export default function Page() {
           the <span className="hl-bar inline-block">market top.</span>
         </h1>
         <p className="mt-8 max-w-2xl text-xl text-muted">
-          Anon&rsquo;s Agent is a growth partner, not a vendor. Research, strategy, websites, branding,
-          AI automation and social media ops — built around your customer, so growth follows on its own.
+          The all-in-one umbrella: <span className="text-ink font-semibold">IT/dev, design, content, automation &amp; performance marketing — under one roof.</span>{" "}
+          Built around your customer, so growth follows on its own.
         </p>
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <a
@@ -197,7 +189,7 @@ export default function Page() {
 
       {/* Marquee */}
       <section className="container-x mt-14 border-y border-line py-5">
-        <Marquee items={["RESEARCH", "STRATEGY", "WEBSITES", "BRANDING", "AI SUPPORT", "SOCIAL OPS", "ADS", "GROWTH", "24/7", "VALUE-BASED"]} />
+        <Marquee items={["WEB & APP DEV", "CRM & AUTOMATION", "SOCIAL & CONTENT", "PAID ADS", "BRANDING & DESIGN", "RESEARCH", "GROWTH", "24/7", "VALUE-BASED"]} />
       </section>
 
       {/* Stats — Anon's proven growth track record */}
@@ -245,13 +237,13 @@ export default function Page() {
         </div>
       </section>
 
-      {/* Services — numbered [01]–[06] */}
+      {/* Services — the umbrella */}
       <section id="services" className="container-x section-pad">
         <span className="text-xs font-bold uppercase tracking-widest text-accent-ink">What we do</span>
         <h2 className="mt-6 font-heading text-4xl md:text-6xl font-black uppercase text-ink">
-          Six engines,
+          Everything under
           <br />
-          one <span className="text-accent">goal.</span>
+          one <span className="text-accent">roof.</span>
         </h2>
         <div className="mt-10 space-y-4">
           {SERVICES.map((s, i) => (
@@ -270,18 +262,16 @@ export default function Page() {
         </div>
       </section>
 
-      {/* Process */}
-      <section className="container-x section-pad">
-        <span className="text-xs font-bold uppercase tracking-widest text-accent-ink">How we work</span>
+      {/* Method — the how behind the umbrella */}
+      <section className="container-x section-pad bg-white">
+        <span className="text-xs font-bold uppercase tracking-widest text-accent-ink">The method</span>
         <h2 className="mt-6 font-heading text-4xl md:text-6xl font-black uppercase text-ink">
-          From audit
-          <br />
-          to <span className="text-accent">growth.</span>
+          How we <span className="text-accent">work.</span>
         </h2>
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {PROCESS.map(([n, t, d], i) => (
-            <Reveal key={n} delay={i * 0.05} className="rounded-lg border-2 border-line bg-white p-6 hover:shadow-hover">
-              <p className="font-heading text-5xl font-black tabular text-accent">{n}</p>
+          {METHOD.map(([t, d], i) => (
+            <Reveal key={t} delay={i * 0.05} className="rounded-lg border-2 border-line bg-white p-6 hover:shadow-hover">
+              <p className="font-heading text-5xl font-black tabular text-accent">0{i + 1}</p>
               <h3 className="mt-2 font-heading text-xl font-black uppercase text-ink">{t}</h3>
               <p className="mt-2 text-sm text-muted">{d}</p>
             </Reveal>
