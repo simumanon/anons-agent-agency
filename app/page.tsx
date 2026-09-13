@@ -101,15 +101,9 @@ const STACK = [
 const CLIENTS = [
   {
     name: "Maisa Construction",
-    role: "AI-Growth Partner",
+    role: "Digital Growth Partner",
     result: "8× ROAS · $0.01 CPC",
     desc: "Re-architected campaign creative and targeting as a data-led system — turning ad spend into a compounding growth machine.",
-  },
-  {
-    name: "Nakshee Decor",
-    role: "Growth Lead",
-    result: "8× → 1Cr BDT run-rate",
-    desc: "Daily A/B testing and creative iteration scaled revenue 8× toward a 1-crore BDT annual run-rate.",
   },
   {
     name: "Beans & Bakes",
