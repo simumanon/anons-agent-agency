@@ -1,36 +1,32 @@
-import { Space_Grotesk, Archivo } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import type { Metadata, Viewport } from "next";
 
-const archivo = Archivo({
+const inter = Inter({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700", "800", "900"],
-  variable: "--font-archivo",
-});
-const space = Space_Grotesk({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-space",
+  variable: "--font-inter",
 });
 
 export const metadata: Metadata = {
   title: "Anon's Agent — AI Services Agency",
   description:
-    "Hey, I'm Anon. I run a one-man AI agency that ships AI apps, bots, agents and automations for businesses — and uses AI to grow them. Dhaka, available worldwide.",
+    "The all-in-one umbrella: IT/dev, design, content, automation & performance marketing under one roof. We work with businesses to reach the market top.",
   openGraph: {
     title: "Anon's Agent — AI Services Agency",
-    description: "I build AI for business. And I use AI to grow businesses.",
+    description:
+      "We don't work for businesses, we work with businesses — aiming to take the business to the market top.",
     type: "website",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#fbfbfb",
+  themeColor: "#fafafa",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${space.variable} ${archivo.variable}`}>
+    <html lang="en" className={inter.variable}>
       <body className="font-body antialiased">{children}</body>
     </html>
   );

@@ -126,7 +126,7 @@ export default function Page() {
       {/* Header */}
       <header className="container-x flex items-center justify-between py-6">
         <a href="#" className="font-heading text-xl font-black tracking-tight text-ink">
-          ANON&rsquo;S<span className="text-accent">AGENT</span>
+          ANON&rsquo;S<span className="text-accent-ink">AGENT</span>
         </a>
         <nav className="hidden md:flex items-center gap-8">
           {NAV.map(([href, label]) => (
@@ -143,7 +143,7 @@ export default function Page() {
         </a>
       </header>
 
-      {/* Hero — monumental stacked uppercase, Sparcley-style */}
+      {/* Hero */}
       <section className="container-x pt-10 md:pt-16">
         <div className="border-t border-line" />
         <div className="mt-8 flex flex-wrap gap-3">
@@ -156,7 +156,7 @@ export default function Page() {
         <h1 className="mt-6 font-heading text-6xl md:text-[7.5rem] font-black uppercase leading-[0.92] tracking-tight text-ink">
           We don&rsquo;t work
           <br />
-          <span className="text-accent">for businesses.</span>
+          <span className="hl-bar inline-block">for businesses.</span>
           <br />
           We work with
           <br />
@@ -173,7 +173,7 @@ export default function Page() {
         <div className="mt-10 flex flex-wrap items-center gap-4">
           <a
             href="#cta"
-            className="inline-flex items-center gap-2 rounded-md bg-ink px-7 py-3.5 font-bold uppercase tracking-wide text-white hover:bg-accent-ink transition-colors"
+            className="inline-flex items-center gap-2 rounded-md bg-accent px-7 py-3.5 font-bold uppercase tracking-wide text-ink hover:bg-accent-ink hover:text-white transition-colors"
           >
             Get your free audit
             <ArrowRight className="h-5 w-5" />
@@ -217,7 +217,7 @@ export default function Page() {
             <h2 className="mt-6 font-heading text-4xl md:text-6xl font-black uppercase leading-[0.95] text-ink">
               A business focused
               <br />
-              on <span className="text-accent">your business.</span>
+              on <span className="hl-bar inline-block">your business.</span>
             </h2>
           </div>
           <Reveal className="rounded-lg border-2 border-line bg-bg-2 p-8">
@@ -243,14 +243,14 @@ export default function Page() {
         <h2 className="mt-6 font-heading text-4xl md:text-6xl font-black uppercase text-ink">
           Everything under
           <br />
-          one <span className="text-accent">roof.</span>
+          one <span className="hl-bar inline-block">roof.</span>
         </h2>
         <div className="mt-10 space-y-4">
           {SERVICES.map((s, i) => (
             <Reveal key={s.n} delay={i * 0.04} className="group grid gap-6 md:grid-cols-12 items-center rounded-lg border-2 border-line bg-white p-6 hover:border-accent hover:shadow-hover">
-              <span className="font-heading text-2xl font-black tabular text-accent md:col-span-1">[{s.n}]</span>
+              <span className="font-heading text-2xl font-black tabular text-accent-ink md:col-span-1">[{s.n}]</span>
               <div className="md:col-span-3">
-                <s.icon className="mb-2 h-6 w-6 text-accent" strokeWidth={2.2} />
+                <s.icon className="mb-2 h-6 w-6 text-accent-ink" strokeWidth={2.2} />
                 <h3 className="font-heading text-2xl font-black uppercase text-ink">{s.title}</h3>
               </div>
               <p className="text-lg text-muted md:col-span-5">{s.desc}</p>
@@ -266,12 +266,12 @@ export default function Page() {
       <section className="container-x section-pad bg-white">
         <span className="text-xs font-bold uppercase tracking-widest text-accent-ink">The method</span>
         <h2 className="mt-6 font-heading text-4xl md:text-6xl font-black uppercase text-ink">
-          How we <span className="text-accent">work.</span>
+          How we <span className="hl-bar inline-block">work.</span>
         </h2>
         <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {METHOD.map(([t, d], i) => (
             <Reveal key={t} delay={i * 0.05} className="rounded-lg border-2 border-line bg-white p-6 hover:shadow-hover">
-              <p className="font-heading text-5xl font-black tabular text-accent">0{i + 1}</p>
+              <p className="font-heading text-5xl font-black tabular text-accent-ink">0{i + 1}</p>
               <h3 className="mt-2 font-heading text-xl font-black uppercase text-ink">{t}</h3>
               <p className="mt-2 text-sm text-muted">{d}</p>
             </Reveal>
@@ -285,12 +285,12 @@ export default function Page() {
         <h2 className="mt-6 font-heading text-4xl md:text-6xl font-black uppercase text-ink">
           Client results,
           <br />
-          not <span className="text-accent">promises.</span>
+          not <span className="hl-bar inline-block">promises.</span>
         </h2>
         <div className="mt-10 grid gap-6 md:grid-cols-3">
           {CLIENTS.map((c, i) => (
             <Reveal key={c.name} delay={i * 0.05} className="group rounded-lg border-2 border-line bg-white p-6 hover:shadow-hover sheen">
-              <span className="font-heading text-2xl font-black tabular text-accent">0{i + 1}</span>
+              <span className="font-heading text-2xl font-black tabular text-accent-ink">0{i + 1}</span>
               <h3 className="mt-2 font-heading text-2xl font-black uppercase text-ink">{c.name}</h3>
               <p className="text-sm font-semibold text-muted">{c.role}</p>
               <p className="mt-3 text-sm font-bold text-accent-ink">{c.result}</p>
@@ -306,15 +306,15 @@ export default function Page() {
         <h2 className="mt-6 font-heading text-4xl md:text-6xl font-black uppercase text-ink">
           Charged only for
           <br />
-          what <span className="text-accent">helps.</span>
+          what <span className="hl-bar inline-block">helps.</span>
         </h2>
-        <div className="mt-4 rounded-lg border-2 border-accent bg-accent-soft p-4 text-lg font-semibold text-accent-ink">
+        <div className="mt-4 rounded-lg bg-accent border-2 border-accent p-4 text-lg font-bold text-ink">
           We don&rsquo;t charge unconditionally. We only charge for what genuinely helps your business grow.
         </div>
         <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           {POLICY_HIGHLIGHTS.map((li, i) => (
             <Reveal key={li} delay={i * 0.04} className="flex items-start gap-3 rounded-lg border border-line bg-white p-5 hover:border-accent">
-              <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent" />
+              <Check className="mt-0.5 h-5 w-5 shrink-0 text-accent-ink" />
               <span className="text-sm text-ink">{li}</span>
             </Reveal>
           ))}
@@ -332,7 +332,7 @@ export default function Page() {
           <p className="mt-4 text-xl text-gray-300">Free audit call. No obligation. Plain answers.</p>
           <a
             href="mailto:hossainsimumanon@gmail.com"
-            className="mt-8 inline-flex items-center gap-2 rounded-md bg-accent px-8 py-4 text-lg font-bold uppercase tracking-wide text-white hover:bg-accent-ink transition-colors"
+            className="mt-8 inline-flex items-center gap-2 rounded-md bg-accent px-8 py-4 text-lg font-bold uppercase tracking-wide text-ink hover:bg-accent-ink hover:text-white transition-colors"
           >
             <Mail className="h-5 w-5" />
             Start your audit
@@ -345,7 +345,7 @@ export default function Page() {
       <footer className="container-x border-t border-line py-10">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <a href="#" className="font-heading text-xl font-black tracking-tight text-ink">
-            ANON&rsquo;S<span className="text-accent">AGENT</span>
+            ANON&rsquo;S<span className="text-accent-ink">AGENT</span>
           </a>
           <nav className="flex items-center gap-4">
             <a href="mailto:hossainsimumanon@gmail.com" className="inline-flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">

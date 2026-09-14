@@ -5,34 +5,31 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        heading: ["var(--font-archivo)", "Space Grotesk", "sans-serif"],
-        body: ["var(--font-space)", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
+        heading: ["var(--font-inter)", "Inter", "sans-serif"],
+        body: ["var(--font-inter)", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "Roboto", "sans-serif"],
       },
       colors: {
-        bg: "#fbfbfb",
-        "bg-2": "#f4f4f4",
-        ink: "#0a0a0a",
+        bg: "#fafafa",
+        "bg-2": "#f2f2f2",
+        ink: "#0b0b0b",
         muted: "#6b6b6b",
-        line: "#e5e5e5",
-        accent: "#34bb7b",
-        "accent-ink": "#0f7a4d",
-        "accent-soft": "rgba(52,187,123,.12)",
+        line: "#e6e6e6",
+        accent: "#ffe61c",
+        "accent-ink": "#b49600",
+        dark: "#121212",
         white: "#ffffff",
       },
       maxWidth: { container: "76rem" },
       borderRadius: {
-        sm: "8px",
-        md: "12px",
-        lg: "16px",
+        sm: "6px",
+        md: "10px",
+        lg: "14px",
       },
       boxShadow: {
         card: "0 1px 2px rgba(0,0,0,.05)",
         hover: "0 14px 34px rgba(0,0,0,.14)",
         lift: "0 26px 52px rgba(0,0,0,.18)",
-        glow: "0 0 24px rgba(52,187,123,.25)",
-      },
-      backgroundImage: {
-        grid: "linear-gradient(rgba(0,0,0,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.05) 1px, transparent 1px)",
+        glow: "0 0 24px rgba(255,230,28,.4)",
       },
       keyframes: {
         fadeUp: {
