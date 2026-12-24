@@ -1,6 +1,6 @@
 # Anon's Agent — Business Policy
 
-**Version 1.0** · Covers all client engagements for Anon's Agent (AI services agency).
+**Version 1.1** · Covers all client engagements for Agency by Anon's Agent.
 
 ---
 
@@ -69,7 +69,6 @@ This means you pay for outcomes and real value — not for hours burned on thing
 ## 6. Timeline & communication
 
 - We give a timeline in the SoW and we stick to it. If a real blocker appears, we tell you immediately with a new ETA — we never go silent.
-- **24/7 support.** Our support is available around the clock, because businesses don't stop at 6pm.
 - Communication is plain language. No jargon you have to untangle.
 
 ---
@@ -108,7 +107,7 @@ This means you pay for outcomes and real value — not for hours burned on thing
 
 - We guarantee **the work** — that it's built, functions, and is delivered as scoped.
 - We do **not** guarantee specific revenue/ad/customer outcomes. Anyone who promises "guaranted X× ROI" is not dealing in reality.
-- Our track record (8× ROAS, $0.01 CPC, 1Cr run-rate) is proof of method — not a promise of your exact result.
+- Past results show experience. They are not a promise of your exact result.
 
 ---
 
