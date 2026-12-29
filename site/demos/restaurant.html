@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Restaurant management demo · Agency by Anon’s Agent</title><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<script>
+window.DEMO={id:'restaurant',version:1,name:'Restaurant management',
+seed:{vat:5,
+ menu:[
+  {id:1,cat:'Starters',name:'Chicken soup',price:220,cost:80},{id:2,cat:'Starters',name:'Vegetable pakora',price:160,cost:45},
+  {id:3,cat:'Main',name:'Kacchi biryani',price:420,cost:190},{id:4,cat:'Main',name:'Beef tehari',price:320,cost:140},{id:5,cat:'Main',name:'Chicken roast with polao',price:380,cost:165},{id:6,cat:'Main',name:'Grilled chicken (half)',price:450,cost:200},
+  {id:7,cat:'Drinks',name:'Borhani',price:90,cost:25},{id:8,cat:'Drinks',name:'Lemon mint',price:120,cost:30},{id:9,cat:'Drinks',name:'Mineral water',price:40,cost:18},
+  {id:10,cat:'Dessert',name:'Firni',price:110,cost:35}],
+ tables:[{n:1,seats:2,items:[],status:'Free'},{n:2,seats:4,items:[{id:3,q:2,sent:true},{id:7,q:2,sent:true}],status:'Eating'},{n:3,seats:4,items:[],status:'Free'},{n:4,seats:6,items:[{id:5,q:3,sent:true},{id:1,q:2,sent:true},{id:8,q:3,sent:false}],status:'Ordering'},{n:5,seats:2,items:[],status:'Free'},{n:6,seats:8,items:[],status:'Free'},{n:7,seats:4,items:[{id:4,q:2,sent:true}],status:'Eating'},{n:8,seats:4,items:[],status:'Free'}],
+ kots:[{no:'KOT-1001',table:2,items:[{id:3,q:2},{id:7,q:2}],status:'Served'},{no:'KOT-1002',table:4,items:[{id:5,q:3},{id:1,q:2}],status:'Cooking'},{no:'KOT-1003',table:7,items:[{id:4,q:2}],status:'Ready'}],
+ bills:[{no:'BL-1001',table:3,sub:1840,vat:92,total:1932,cost:790,pay:'Cash'},{no:'BL-1002',table:1,sub:620,vat:31,total:651,cost:260,pay:'bKash'},{no:'BL-1003',table:6,sub:4120,vat:206,total:4326,cost:1810,pay:'Card'}]
+}};
+(function(){
+var C=window.DEMO;
+function mi(S,id){return U.by(S.menu,'id',+id)}function tb(S,n){return U.by(S.tables,'n',+n)}
+function sub(S,t){return U.sum(t.items,function(i){return i.q*mi(S,i.id).price})}
+function sel(S){return tb(S,S.ui.table||4)}
+C.views=[
+{id:'tables',label:'Tables',sub:'Tap a table to take its order or print its bill. Guests can also order by scanning the table’s QR code.',render:function(S,U){
+ return '<div class="row" style="margin-bottom:12px">'+U.badge('Free')+U.badge('Ordering','y')+U.badge('Eating','warn')+'</div>'+U.card('Floor','<div class="tiles">'+S.tables.map(function(t){var cls=t.status==='Free'?'free':t.status==='Ordering'?'busy':'hold';return'<button type="button" class="tile '+cls+(S.ui.table==t.n?' sel':'')+'" data-act="openTable" data-n="'+t.n+'"><b>Table '+t.n+'</b><small>'+t.seats+' seats · '+t.status+(t.items.length?'<br>'+U.tk(sub(S,t)):'')+'</small></button>'}).join('')+'</div>')+
+ U.kpis([['Tables in use',S.tables.filter(function(t){return t.status!=='Free'}).length+' / '+S.tables.length],['Open orders value',U.tk(U.sum(S.tables,function(t){return sub(S,t)}))],['Kitchen tickets cooking',S.kots.filter(function(k){return k.status==='Cooking'}).length]])}},
+{id:'order',label:'Take order',render:function(S,U){
+ var t=sel(S),cats=[];S.menu.forEach(function(m){if(cats.indexOf(m.cat)<0)cats.push(m.cat)});
+ var unsent=t.items.filter(function(i){return!i.sent});
+ return '<p class="sub">Table '+t.n+' · '+t.seats+' seats · '+t.status+'</p><div class="grid g2"><div>'+cats.map(function(c){return U.card(c,'<div class="row">'+S.menu.filter(function(m){return m.cat===c}).map(function(m){return U.btn(U.esc(m.name)+' · '+U.tk(m.price),'add',{id:m.id},'o s')}).join('')+'</div>')}).join('')+'</div>'+
+ U.card('Order for table '+t.n,U.table([{l:'Item',f:function(i){return U.esc(mi(S,i.id).name)+(i.sent?'':' '+U.badge('new','y'))}},{l:'Qty',n:1,f:function(i){return(i.sent?'':U.btn('−','minus',{id:i.id},'o s')+' ')+i.q}},{l:'Amount',n:1,f:function(i){return U.tk(i.q*mi(S,i.id).price)}}],t.items,{empty:'No items yet. Tap the menu to add.'})+
+ '<div class="row mt"><b>'+U.tk(sub(S,t))+'</b><span class="right"></span>'+U.btn('Send to kitchen ('+unsent.length+')','sendKot',{},'',!unsent.length)+U.btn('Bill','toBill',{},'y',!t.items.length)+'</div>')+'</div>'}},
+{id:'kitchen',label:'Kitchen',sub:'Each order sent from a table prints here as a kitchen ticket.',render:function(S,U){
+ var cols=['Cooking','Ready','Served'];
+ return '<div class="kan">'+cols.map(function(c){var ks=S.kots.filter(function(k){return k.status===c});return'<div class="col"><h4><span>'+c+'</span><span>'+ks.length+'</span></h4>'+ks.slice().reverse().map(function(k){return'<div class="it"><b>'+k.no+' · Table '+k.table+'</b><small>'+k.items.map(function(i){return U.esc(mi(S,i.id).name)+' × '+i.q}).join('<br>')+'</small>'+(c==='Cooking'?U.btn('Ready','kot',{no:k.no,to:'Ready'},'s'):c==='Ready'?U.btn('Served','kot',{no:k.no,to:'Served'},'s'):'')+'</div>'}).join('')+'</div>'}).join('')+'</div>'}},
+{id:'bill',label:'Billing',render:function(S,U){
+ var t=sel(S),s=sub(S,t),v=Math.round(s*S.vat/100);
+ return '<p class="sub">Table '+t.n+'</p>'+U.card('Bill',U.table([{l:'Item',f:function(i){return U.esc(mi(S,i.id).name)}},{l:'Qty',n:1,k:'q'},{l:'Rate',n:1,f:function(i){return U.tk(mi(S,i.id).price)}},{l:'Amount',n:1,f:function(i){return U.tk(i.q*mi(S,i.id).price)}}],t.items.concat(t.items.length?[{_tot:1,id:0,q:''}]:[]).filter(function(i){return!i._tot}),{empty:'This table has nothing to bill.'})+
+ (t.items.length?'<div class="kpis mt">'+'<div class="kpi"><span>Subtotal</span><b>'+U.tk(s)+'</b></div><div class="kpi"><span>VAT '+S.vat+'% (sample setting)</span><b>'+U.tk(v)+'</b></div><div class="kpi"><span>Total</span><b>'+U.tk(s+v)+'</b></div></div><div class="row">'+['Cash','bKash','Card'].map(function(p){return U.btn('Paid by '+p,'pay',{p:p},p==='Cash'?'y':'o')}).join('')+'</div>':''))}},
+{id:'sales',label:'Sales and profit',sub:'Today’s bills with food cost, so the owner sees profit and not only sales.',render:function(S,U){
+ var tot=U.sum(S.bills,'sub'),cost=U.sum(S.bills,'cost'),vat=U.sum(S.bills,'vat');
+ var byPay={};S.bills.forEach(function(b){byPay[b.pay]=(byPay[b.pay]||0)+b.total});
+ return U.kpis([['Sales (before VAT)',U.tk(tot)],['VAT collected',U.tk(vat)],['Food cost',U.tk(cost)],['Gross profit',U.tk(tot-cost),tot?Math.round((tot-cost)/tot*100)+'% of sales':''],['Bills',S.bills.length]])+
+ '<div class="grid g2">'+U.card('By payment method',U.bars(Object.keys(byPay).map(function(k){return[k,byPay[k],'y']}),U.tk))+U.card('Bills',U.table([{l:'Bill',k:'no'},{l:'Table',k:'table'},{l:'Paid by',k:'pay'},{l:'Total',n:1,f:function(b){return U.tk(b.total)}}],S.bills.slice().reverse()))+'</div>'}},
+{id:'menu',label:'Menu and costing',sub:'Price, food cost and margin for each dish. Change a price and new orders use it.',render:function(S,U){
+ return U.card('Change a price',U.form('price',[{n:'id',l:'Dish',t:'select',o:S.menu.map(function(m){return[m.id,m.name]})},{n:'price',l:'New price (৳)',t:'number',min:1}],'Update'))+
+ U.card('Menu',U.table([{l:'Category',k:'cat'},{l:'Dish',k:'name'},{l:'Price',n:1,f:function(m){return U.tk(m.price)}},{l:'Food cost',n:1,f:function(m){return U.tk(m.cost)}},{l:'Margin',n:1,f:function(m){var p=Math.round((m.price-m.cost)/m.price*100);return U.badge(p+'%',p<50?'warn':'ok')}}],S.menu))}}
+];
+C.actions={
+ openTable:function(S,d,ctx){S.ui.table=+d.n;ctx.go('order')},
+ add:function(S,d){var t=sel(S),it=t.items.filter(function(i){return i.id==d.id&&!i.sent})[0];if(it)it.q++;else t.items.push({id:+d.id,q:1,sent:false});if(t.status==='Free')t.status='Ordering';return mi(S,d.id).name+' added'},
+ minus:function(S,d){var t=sel(S),it=t.items.filter(function(i){return i.id==d.id&&!i.sent})[0];if(!it)return;it.q--;if(!it.q)t.items.splice(t.items.indexOf(it),1);if(!t.items.length)t.status='Free'},
+ sendKot:function(S){var t=sel(S),un=t.items.filter(function(i){return!i.sent});if(!un.length)return;S.kots.push({no:'KOT-'+(1001+S.kots.length),table:t.n,items:un.map(function(i){return{id:i.id,q:i.q}}),status:'Cooking'});un.forEach(function(i){i.sent=true});t.status='Eating';return'Sent to kitchen'},
+ toBill:function(S,d,ctx){ctx.go('bill')},
+ kot:function(S,d){U.by(S.kots,'no',d.no).status=d.to;return d.no+': '+d.to},
+ pay:function(S,d,ctx){var t=sel(S),s=sub(S,t),v=Math.round(s*S.vat/100);if(!s)return;S.bills.push({no:'BL-'+(1001+S.bills.length),table:t.n,sub:s,vat:v,total:s+v,cost:U.sum(t.items,function(i){return i.q*mi(S,i.id).cost}),pay:d.p});t.items=[];t.status='Free';ctx.go('sales');return'Bill paid. Table '+t.n+' is free.'}
+};
+C.forms={price:function(S,d){mi(S,d.id).price=+d.price;return'Price updated'}};
+})();
+</script>
+<script src="demo.js"></script>
+</body></html>

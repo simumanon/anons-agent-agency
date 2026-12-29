@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real estate ERP demo · Agency by Anon’s Agent</title><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<script>
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+var M=function(n){var d=new Date();d.setDate(5);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,10)};
+(function(){
+var sizes=[3,3,5,3,5,10,3,5,3,3,5,10,3,3,5,3,20,5,3,5,3,10,3,5];
+var plots=sizes.map(function(k,i){var block=i<12?'A':'B';return{id:block+'-'+String(i%12+1).padStart(2,'0'),block:block,katha:k,rate:k>=10?800000:k===5?720000:680000,status:'Available',facing:i%3===0?'South':i%3===1?'North':'East',road:i%4===0?'40 ft':'25 ft'}});
+['A-02','A-05','B-03','B-07'].forEach(function(id){plots.filter(function(p){return p.id===id})[0].status='Booked'});
+['A-09'].forEach(function(id){plots.filter(function(p){return p.id===id})[0].status='Sold'});
+['B-10'].forEach(function(id){plots.filter(function(p){return p.id===id})[0].status='On hold'});
+function sched(total,down,months,start){var rest=total-down,per=Math.round(rest/months),s=[];for(var i=1;i<=months;i++)s.push({n:i,due:M(start+i),amt:i===months?rest-per*(months-1):per,paid:0});return s}
+var b1=sched(3*680000,400000,36,-6),b2=sched(5*720000,900000,48,-4),b3=sched(3*680000,300000,24,-2),b4=sched(10*800000,2400000,60,-1);
+[b1,b2,b3,b4].forEach(function(s,j){var paidN=[5,4,1,0][j];s.forEach(function(x){if(x.n<=paidN)x.paid=x.amt})});
+window.DEMO={id:'re-erp',version:1,name:'Real estate ERP',
+seed:{project:'Green Valley Housing (sample project)',plots:plots,
+ leads:[
+  {id:1,name:'Farhana Akter',phone:'01XXX-000101',src:'Facebook ad',want:'3 katha',stage:'New',officer:'Sales 1',next:D(0)},
+  {id:2,name:'Mizanur Rahman',phone:'01XXX-000102',src:'Facebook ad',want:'5 katha',stage:'New',officer:'Sales 2',next:D(0)},
+  {id:3,name:'Shahid Hossain (NRB, UAE)',phone:'+971 XX XXX 0103',src:'WhatsApp',want:'5 katha',stage:'Called',officer:'Sales 1',next:D(1)},
+  {id:4,name:'Nusrat Jahan',phone:'01XXX-000104',src:'Website',want:'3 katha',stage:'Called',officer:'Sales 3',next:D(2)},
+  {id:5,name:'Kamal Uddin',phone:'01XXX-000105',src:'Referral',want:'10 katha',stage:'Visit set',officer:'Sales 2',next:D(3)},
+  {id:6,name:'Rokeya Begum',phone:'01XXX-000106',src:'Hotline',want:'3 katha',stage:'Visited',officer:'Sales 3',next:D(1)},
+  {id:7,name:'Tanvir Ahmed',phone:'01XXX-000107',src:'Facebook ad',want:'5 katha',stage:'Negotiation',officer:'Sales 1',next:D(-1)}
+ ],
+ bookings:[
+  {id:'BK-1001',plot:'A-02',buyer:'Abdul Karim',date:D(-190),price:3*680000,down:400000,sched:b1},
+  {id:'BK-1002',plot:'A-05',buyer:'Salma Khatun',date:D(-130),price:5*720000,down:900000,sched:b2},
+  {id:'BK-1003',plot:'B-03',buyer:'Jahid Hasan',date:D(-70),price:3*680000,down:300000,sched:b3},
+  {id:'BK-1004',plot:'B-07',buyer:'Monir Chowdhury',date:D(-35),price:10*800000,down:2400000,sched:b4}
+ ],
+ budget:[{head:'Land development (earth filling)',budget:12000000,spent:7350000},{head:'Internal roads',budget:6500000,spent:1900000},{head:'Boundary wall and gate',budget:2400000,spent:2050000},{head:'Drainage',budget:3100000,spent:400000},{head:'Marketing',budget:1800000,spent:1150000},{head:'Legal and registration',budget:900000,spent:310000}],
+ reqs:[{no:'RQ-1001',date:D(-6),item:'Sand (CFT)',qty:20000,rate:28,head:'Land development (earth filling)',status:'Pending'},{no:'RQ-1002',date:D(-3),item:'Bricks (pcs)',qty:15000,rate:12,head:'Boundary wall and gate',status:'Approved'},{no:'RQ-1003',date:D(-10),item:'RCC pipe 24 in (pcs)',qty:60,rate:3800,head:'Drainage',status:'Received'}],
+ staff:[{name:'Sales officer 1',dept:'Sales',basic:28000,present:24,days:26},{name:'Sales officer 2',dept:'Sales',basic:28000,present:26,days:26},{name:'Sales officer 3',dept:'Sales',basic:26000,present:22,days:26},{name:'Site engineer',dept:'Project',basic:40000,present:25,days:26},{name:'Accounts officer',dept:'Accounts',basic:32000,present:26,days:26}],
+ tasks:[{t:'Survey Block B road levels',who:'Site engineer',due:D(2),done:false},{t:'Send instalment reminders',who:'Accounts officer',due:D(0),done:false},{t:'Brochure reprint quote',who:'Marketing',due:D(5),done:false}]
+}};
+})();
+(function(){
+var C=window.DEMO,STAGES=['New','Called','Visit set','Visited','Negotiation','Booked','Lost'],PROB={New:.05,Called:.1,'Visit set':.2,Visited:.35,Negotiation:.6};
+function plotVal(p){return p.katha*p.rate}
+function paidOf(b){return b.down+U.sum(b.sched,'paid')}
+function overdue(b){return b.sched.filter(function(x){return x.paid<x.amt&&x.due<U.today()})}
+function tone(s){return s==='Available'?'ok':s==='Booked'?'warn':s==='Sold'?'':'blue'}
+C.views=[
+{id:'dash',label:'Dashboard',render:function(S,U){
+ var av=S.plots.filter(function(p){return p.status==='Available'}),bk=S.plots.filter(function(p){return p.status==='Booked'||p.status==='Sold'});
+ var coll=U.sum(S.bookings,paidOf),due=U.sum(S.bookings,function(b){return U.sum(overdue(b),function(x){return x.amt-x.paid})});
+ var month=U.today().slice(0,7),thisM=U.sum(S.bookings,function(b){return U.sum(b.sched.filter(function(x){return x.due.slice(0,7)===month}),'paid')});
+ var bud=U.sum(S.budget,'budget'),sp=U.sum(S.budget,'spent');
+ return '<p class="sub">'+U.esc(S.project)+'</p>'+U.kpis([['Plots available',av.length+' / '+S.plots.length],['Booked or sold',bk.length],['Collected so far',U.tk(coll)],['Collected this month',U.tk(thisM)],['Overdue instalments',U.tk(due),due?'Needs follow-up':''],['Open leads',S.leads.filter(function(l){return l.stage!=='Booked'&&l.stage!=='Lost'}).length],['Budget used',Math.round(sp/bud*100)+'%',U.tk(sp)+' of '+U.tk(bud)]])+
+ '<div class="grid g2">'+U.card('Leads by stage',U.bars(STAGES.map(function(s){return[s,S.leads.filter(function(l){return l.stage===s}).length]})))+
+ U.card('Today’s follow-ups',U.table([{l:'Lead',k:'name'},{l:'Stage',f:function(l){return U.badge(l.stage)}},{l:'Officer',k:'officer'},{l:'Due',f:function(l){return l.next<U.today()?U.badge('Late','bad'):U.fdate(l.next)}}],S.leads.filter(function(l){return l.next<=U.today()&&l.stage!=='Booked'&&l.stage!=='Lost'}),{empty:'No follow-ups due today.'}))+'</div>'}},
+{id:'plots',label:'Plot inventory',sub:'Tap a plot to see its price and book it for a buyer.',render:function(S,U){
+ var sel=U.by(S.plots,'id',S.ui.plot);
+ var tiles=['A','B'].map(function(bl){return U.card('Block '+bl,'<div class="tiles">'+S.plots.filter(function(p){return p.block===bl}).map(function(p){var cls=p.status==='Available'?'free':p.status==='Booked'?'busy':p.status==='Sold'?'sold':'hold';return'<button type="button" class="tile '+cls+(sel===p?' sel':'')+'" data-act="pickPlot" data-id="'+p.id+'"><b>'+p.id+'</b><small>'+p.katha+' katha · '+p.status+'</small></button>'}).join('')+'</div>')}).join('');
+ var det=sel?U.card('Plot '+sel.id+' '+U.badge(sel.status,tone(sel.status)),U.kpis([['Size',sel.katha+' katha'],['Rate per katha',U.tk(sel.rate)],['Total price',U.tk(plotVal(sel))],['Facing / road',sel.facing+' · '+sel.road]])+(sel.status==='Available'?U.form('book',[{n:'buyer',l:'Buyer name'},{n:'down',l:'Down payment (৳)',t:'number',min:0,v:Math.round(plotVal(sel)*.2)},{n:'months',l:'Instalments (months)',t:'select',o:['12','24','36','48','60'],v:'60'}],'Book this plot',{id:sel.id}):'<div class="row">'+(sel.status!=='On hold'?'':U.btn('Release hold','release',{id:sel.id},'o'))+'</div>')):'';
+ return '<div class="row" style="margin-bottom:12px">'+U.badge('Available','ok')+U.badge('Booked','y')+U.badge('On hold','warn')+U.badge('Sold')+'</div>'+det+tiles}},
+{id:'crm',label:'CRM leads',sub:'Move a lead along as the sales officer works it. Every move is kept in the lead’s history.',render:function(S,U){
+ return U.card('Add a lead',U.form('lead',[{n:'name',l:'Name'},{n:'phone',l:'Phone'},{n:'src',l:'Source',t:'select',o:['Facebook ad','Website','Hotline','WhatsApp','Referral','Walk-in']},{n:'want',l:'Interested in',t:'select',o:['3 katha','5 katha','10 katha','20 katha']},{n:'officer',l:'Assign to',t:'select',o:['Sales 1','Sales 2','Sales 3']}],'Add lead'))+
+ '<div class="kan">'+STAGES.map(function(s){var ls=S.leads.filter(function(l){return l.stage===s});return'<div class="col"><h4><span>'+s+'</span><span>'+ls.length+'</span></h4>'+ls.map(function(l){var i=STAGES.indexOf(s);return'<div class="it"><b>'+U.esc(l.name)+'</b><small>'+U.esc(l.want)+' · '+U.esc(l.src)+' · '+U.esc(l.officer)+'<br>Next follow-up '+U.fdate(l.next)+'</small><div class="row">'+(i<5?U.btn('Next stage →','stage',{id:l.id,to:STAGES[i+1]},'s'):'')+(s!=='Lost'&&s!=='Booked'?U.btn('Lost','stage',{id:l.id,to:'Lost'},'o s'):'')+'</div></div>'}).join('')+'</div>'}).join('')+'</div>'}},
+{id:'bookings',label:'Bookings and instalments',sub:'Each booking has its own instalment schedule. Record a payment and the receipt, dues and dashboard update.',render:function(S,U){
+ var sel=U.by(S.bookings,'id',S.ui.bk)||S.bookings[S.bookings.length-1];
+ var list=U.table([{l:'Booking',k:'id'},{l:'Plot',k:'plot'},{l:'Buyer',k:'buyer'},{l:'Price',n:1,f:function(b){return U.tk(b.price)}},{l:'Paid',n:1,f:function(b){return U.tk(paidOf(b))}},{l:'Balance',n:1,f:function(b){return U.tk(b.price-paidOf(b))}},{l:'Overdue',f:function(b){var o=overdue(b).length;return o?U.badge(o+' late','bad'):U.badge('On time','ok')}},{l:'',f:function(b){return U.btn('Open','pickBk',{id:b.id},'o s')}}],S.bookings);
+ var nextDue=sel.sched.filter(function(x){return x.paid<x.amt})[0];
+ return U.card('All bookings',list)+U.card('Schedule for '+sel.id+' · '+U.esc(sel.buyer)+' · plot '+sel.plot,
+  U.kpis([['Down payment',U.tk(sel.down)],['Instalments',sel.sched.length+' months'],['Paid so far',U.tk(paidOf(sel))],['Remaining',U.tk(sel.price-paidOf(sel))]])+
+  (nextDue?'<div class="row" style="margin-bottom:12px">'+U.btn('Record instalment '+nextDue.n+' · '+U.tk(nextDue.amt),'payInst',{id:sel.id,n:nextDue.n},'y')+'</div>':U.badge('Fully paid. Ready for registration.','ok'))+
+  U.table([{l:'#',k:'n'},{l:'Due date',f:function(x){return U.fdate(x.due)}},{l:'Amount',n:1,f:function(x){return U.tk(x.amt)}},{l:'Status',f:function(x){return x.paid>=x.amt?U.badge('Paid','ok'):x.due<U.today()?U.badge('Overdue','bad'):U.badge('Upcoming')}}],sel.sched.slice(0,18)))+(sel.sched.length>18?'<p class="muted">Showing the first 18 instalments.</p>':'')}},
+{id:'budget',label:'Project budget',sub:'Budget against actual spend for each cost head, plus project profit or loss.',render:function(S,U){
+ var sales=U.sum(S.bookings,'price'),coll=U.sum(S.bookings,paidOf),cost=U.sum(S.budget,'spent');
+ return U.kpis([['Sales value booked',U.tk(sales)],['Collected',U.tk(coll)],['Spent on project',U.tk(cost)],['Cash position',U.tk(coll-cost),coll-cost>=0?'Collections cover spend':'Spend is ahead of collections']])+
+ U.card('Budget against actual',U.table([{l:'Cost head',k:'head'},{l:'Budget',n:1,f:function(r){return U.tk(r.budget)}},{l:'Spent',n:1,f:function(r){return U.tk(r.spent)}},{l:'Left',n:1,f:function(r){return U.tk(r.budget-r.spent)}},{l:'Used',f:function(r){var p=Math.round(r.spent/r.budget*100);return U.badge(p+'%',p>90?'bad':p>70?'warn':'ok')}}],S.budget.concat([{_tot:1,head:'Total',budget:U.sum(S.budget,'budget'),spent:cost}])))}},
+{id:'proc',label:'Requisition and purchase',sub:'Site raises a requisition, a manager approves it, and receiving the goods posts the cost to the budget head.',render:function(S,U){
+ return U.card('New requisition',U.form('req',[{n:'item',l:'Item'},{n:'qty',l:'Quantity',t:'number',min:1},{n:'rate',l:'Rate (৳)',t:'number',min:1},{n:'head',l:'Budget head',t:'select',o:S.budget.map(function(b){return b.head})}],'Raise requisition'))+
+ U.card('Requisitions',U.table([{l:'No',k:'no'},{l:'Date',f:function(r){return U.fdate(r.date)}},{l:'Item',k:'item'},{l:'Qty',n:1,f:function(r){return U.num(r.qty)}},{l:'Value',n:1,f:function(r){return U.tk(r.qty*r.rate)}},{l:'Head',k:'head'},{l:'Status',f:function(r){return U.badge(r.status,r.status==='Received'?'ok':r.status==='Approved'?'blue':'warn')}},{l:'',f:function(r){return r.status==='Pending'?U.btn('Approve','reqAppr',{no:r.no},'s'):r.status==='Approved'?U.btn('Goods received','reqRecv',{no:r.no},'y s'):''}}],S.reqs.slice().reverse()))}},
+{id:'hr',label:'HR and salary',sub:'Attendance feeds the salary sheet. Absent days are deducted at basic ÷ working days.',render:function(S,U){
+ var rows=S.staff.map(function(s){var ded=Math.round(s.basic/s.days*(s.days-s.present));return{name:s.name,dept:s.dept,basic:s.basic,att:s.present+'/'+s.days,ded:ded,net:s.basic-ded}});
+ return U.card('Salary sheet (this month)',U.table([{l:'Employee',k:'name'},{l:'Department',k:'dept'},{l:'Attendance',k:'att'},{l:'Basic',n:1,f:function(r){return U.tk(r.basic)}},{l:'Absence deduction',n:1,f:function(r){return r.ded?U.tk(r.ded):'–'}},{l:'Net pay',n:1,f:function(r){return U.tk(r.net)}}],rows.concat([{_tot:1,name:'Total',dept:'',att:'',basic:U.sum(rows,'basic'),ded:U.sum(rows,'ded'),net:U.sum(rows,'net')}])))}},
+{id:'forecast',label:'Sales forecast',sub:'Open leads × plot value × chance of closing at each stage. The chances here are sample settings you would tune with real data.',render:function(S,U){
+ var avg=U.sum(S.plots,plotVal)/S.plots.length,rows=Object.keys(PROB).map(function(s){var n=S.leads.filter(function(l){return l.stage===s}).length;return{stage:s,n:n,p:PROB[s],v:n*avg*PROB[s]}});
+ return U.kpis([['Expected sales from open leads',U.tk(U.sum(rows,'v'))],['Average plot value',U.tk(avg)]])+U.card('By stage',U.table([{l:'Stage',k:'stage'},{l:'Leads',n:1,k:'n'},{l:'Chance',n:1,f:function(r){return Math.round(r.p*100)+'%'}},{l:'Expected value',n:1,f:function(r){return U.tk(r.v)}}],rows))}},
+{id:'tasks',label:'Tasks',render:function(S,U){
+ return U.card('New task',U.form('task',[{n:'t',l:'Task'},{n:'who',l:'Owner'},{n:'due',l:'Due',t:'date',v:U.today()}],'Add task'))+U.card('Open tasks',U.table([{l:'Task',k:'t'},{l:'Owner',k:'who'},{l:'Due',f:function(t){return U.fdate(t.due)}},{l:'',f:function(t,i){return t.done?U.badge('Done','ok'):U.btn('Mark done','taskDone',{t:t.t},'s')}}],S.tasks))}}
+];
+C.actions={
+ pickPlot:function(S,d){S.ui.plot=d.id},
+ release:function(S,d){U.by(S.plots,'id',d.id).status='Available';return'Plot released'},
+ stage:function(S,d){var l=U.by(S.leads,'id',+d.id);l.stage=d.to;l.next=U.addDays(U.today(),2);return l.name+' moved to '+d.to},
+ pickBk:function(S,d){S.ui.bk=d.id},
+ payInst:function(S,d){var b=U.by(S.bookings,'id',d.id),x=U.by(b.sched,'n',+d.n);x.paid=x.amt;return'Receipt saved for instalment '+x.n},
+ reqAppr:function(S,d){U.by(S.reqs,'no',d.no).status='Approved';return'Requisition approved'},
+ reqRecv:function(S,d){var r=U.by(S.reqs,'no',d.no);r.status='Received';U.by(S.budget,'head',r.head).spent+=r.qty*r.rate;return'Cost posted to '+r.head},
+ taskDone:function(S,d){U.by(S.tasks,'t',d.t).done=true;return'Task done'}
+};
+C.forms={
+ book:function(S,d,ctx,ds){var p=U.by(S.plots,'id',ds.id),price=p.katha*p.rate,down=+d.down||0,m=+d.months,per=Math.round((price-down)/m),sch=[];for(var i=1;i<=m;i++)sch.push({n:i,due:U.addMonths(U.today(),i),amt:i===m?price-down-per*(m-1):per,paid:0});
+  var id='BK-'+(1001+S.bookings.length);S.bookings.push({id:id,plot:p.id,buyer:d.buyer,date:U.today(),price:price,down:down,sched:sch});p.status='Booked';S.ui.bk=id;ctx.go('bookings');return'Booked '+p.id+' for '+d.buyer},
+ lead:function(S,d){S.leads.push({id:Date.now(),name:d.name,phone:d.phone,src:d.src,want:d.want,stage:'New',officer:d.officer,next:U.today()});return'Lead added and assigned to '+d.officer},
+ req:function(S,d){S.reqs.push({no:'RQ-'+(1001+S.reqs.length),date:U.today(),item:d.item,qty:+d.qty,rate:+d.rate,head:d.head,status:'Pending'});return'Requisition raised'},
+ task:function(S,d){S.tasks.unshift({t:d.t,who:d.who,due:d.due,done:false});return'Task added'}
+};
+})();
+</script>
+<script src="demo.js"></script>
+</body></html>

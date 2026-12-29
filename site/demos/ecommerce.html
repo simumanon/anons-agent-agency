@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E-commerce demo · Agency by Anon’s Agent</title><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<script>
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+window.DEMO={id:'ecommerce',version:1,name:'E-commerce store',
+seed:{delivery:{'Inside Dhaka':70,'Outside Dhaka':130},
+ products:[
+  {id:1,name:'Cotton panjabi',bn:'সুতি পাঞ্জাবি',price:1450,stock:24,color:'#ffe61c',ch:'P'},{id:2,name:'Printed three-piece',bn:'প্রিন্টেড থ্রি-পিস',price:1890,stock:12,color:'#e4462b',ch:'T'},
+  {id:3,name:'Leather wallet',bn:'চামড়ার মানিব্যাগ',price:650,stock:40,color:'#2b2b25',ch:'W'},{id:4,name:'Steel water bottle',bn:'স্টিলের পানির বোতল',price:480,stock:5,color:'#1f4fbf',ch:'B'},
+  {id:5,name:'Kids school bag',bn:'বাচ্চাদের স্কুল ব্যাগ',price:990,stock:18,color:'#127a3e',ch:'S'},{id:6,name:'Ceramic mug set (2)',bn:'সিরামিক মগ সেট',price:560,stock:0,color:'#9a5b00',ch:'M'}],
+ cart:[],
+ orders:[
+  {no:'NB-1001',date:D(-6),name:'Ayesha Siddika',phone:'01XXX-111201',area:'Inside Dhaka',items:[{id:2,q:1}],status:'Delivered',courier:'Courier A',track:'CA-55120'},
+  {no:'NB-1002',date:D(-4),name:'Rakib Hasan',phone:'01XXX-111202',area:'Outside Dhaka',items:[{id:1,q:2}],status:'Returned',courier:'Courier B',track:'CB-90311'},
+  {no:'NB-1003',date:D(-2),name:'Mitu Rahman',phone:'01XXX-111203',area:'Inside Dhaka',items:[{id:3,q:1},{id:4,q:1}],status:'Shipped',courier:'Courier A',track:'CA-55190'},
+  {no:'NB-1004',date:D(-1),name:'Sabbir Khan',phone:'01XXX-111204',area:'Outside Dhaka',items:[{id:5,q:1}],status:'Confirmed',courier:'',track:''},
+  {no:'NB-1005',date:D(0),name:'Tania Akter',phone:'01XXX-111205',area:'Inside Dhaka',items:[{id:2,q:1},{id:3,q:2}],status:'New',courier:'',track:''}]
+}};
+(function(){
+var C=window.DEMO,FLOW=['New','Confirmed','Packed','Shipped','Delivered'];
+function pr(S,id){return U.by(S.products,'id',+id)}
+function itemsVal(S,items){return U.sum(items,function(i){return i.q*pr(S,i.id).price})}
+function total(S,o){return itemsVal(S,o.items)+S.delivery[o.area]}
+function tone(s){return s==='Delivered'?'ok':s==='Returned'||s==='Cancelled'?'bad':s==='New'?'y':'blue'}
+C.views=[
+{id:'shop',label:'Shop (customer view)',title:'Shop',sub:'What a customer sees. Add something to the cart and order with cash on delivery.',render:function(S,U){
+ var n=U.sum(S.cart,'q');
+ return '<div class="row" style="margin-bottom:14px">'+U.btn('Cart ('+n+') · '+U.tk(itemsVal(S,S.cart)),'goCart',{},'y',!n)+'</div><div class="prods">'+S.products.map(function(p){return'<div class="prod"><div class="ph" style="background:'+p.color+';color:'+(p.color==='#ffe61c'?'#0b0b0b':'#fff')+'">'+p.ch+'</div><div class="t"><b>'+U.esc(p.name)+'</b><small class="muted" lang="bn">'+U.esc(p.bn)+'</small><b>'+U.tk(p.price)+'</b>'+(p.stock?(p.stock<6?'<small>'+U.badge('Only '+p.stock+' left','warn')+'</small>':''):'<small>'+U.badge('Out of stock','bad')+'</small>')+U.btn('Add to cart','add',{id:p.id},'',!p.stock)+'</div></div>'}).join('')+'</div>'}},
+{id:'cart',label:'Cart and checkout',sub:'Cash on delivery checkout. The delivery charge depends on the area.',render:function(S,U){
+ if(!S.cart.length)return U.card('','<p class="muted">The cart is empty.</p>'+U.btn('Go to the shop','goShop',{},'o'));
+ return '<div class="grid g2">'+U.card('Cart',U.table([{l:'Item',f:function(i){return U.esc(pr(S,i.id).name)}},{l:'Qty',n:1,f:function(i){return U.btn('−','minus',{id:i.id},'o s')+' '+i.q+' '+U.btn('+','add',{id:i.id},'o s')}},{l:'Amount',n:1,f:function(i){return U.tk(i.q*pr(S,i.id).price)}}],S.cart))+
+ U.card('Delivery details',U.form('checkout',[{n:'name',l:'Name'},{n:'phone',l:'Mobile number',t:'tel'},{n:'area',l:'Area',t:'select',o:Object.keys(S.delivery).map(function(k){return[k,k+' · '+U.tk(S.delivery[k])]})},{n:'addr',l:'Address'}],'Place order (cash on delivery)'))+'</div>'}},
+{id:'orders',label:'Orders (admin)',sub:'Staff call to confirm each new order, pack it, hand it to a courier and track it to delivery or return.',render:function(S,U){
+ return U.kpis(FLOW.concat(['Returned']).map(function(s){return[s,S.orders.filter(function(o){return o.status===s}).length]}))+
+ U.card('Orders',U.table([{l:'Order',k:'no'},{l:'Date',f:function(o){return U.fdate(o.date)}},{l:'Customer',f:function(o){return U.esc(o.name)+'<br><small class="muted">'+U.esc(o.phone)+'</small>'}},{l:'Items',f:function(o){return o.items.map(function(i){return U.esc(pr(S,i.id).name)+' × '+i.q}).join('<br>')}},{l:'COD amount',n:1,f:function(o){return U.tk(total(S,o))}},{l:'Status',f:function(o){return U.badge(o.status,tone(o.status))+(o.track?'<br><small class="muted">'+U.esc(o.courier+' '+o.track)+'</small>':'')}},
+ {l:'',f:function(o){var i=FLOW.indexOf(o.status);if(o.status==='New')return U.btn('Confirmed by call','next',{no:o.no},'s')+' '+U.btn('Cancel','cancel',{no:o.no},'o s');if(o.status==='Confirmed')return U.btn('Packed','next',{no:o.no},'s');if(o.status==='Packed')return U.btn('Courier A','ship',{no:o.no,c:'Courier A'},'s')+' '+U.btn('Courier B','ship',{no:o.no,c:'Courier B'},'o s');if(o.status==='Shipped')return U.btn('Delivered','next',{no:o.no},'y s')+' '+U.btn('Returned','ret',{no:o.no},'o s');return''}}],S.orders.slice().reverse()))}},
+{id:'products',label:'Products and stock',sub:'Stock goes down when an order is confirmed and comes back on cancel or return.',render:function(S,U){
+ return U.card('Restock',U.form('restock',[{n:'id',l:'Product',t:'select',o:S.products.map(function(p){return[p.id,p.name]})},{n:'q',l:'Add quantity',t:'number',min:1}],'Add stock'))+
+ U.card('Products',U.table([{l:'Product',k:'name'},{l:'Bangla name',f:function(p){return'<span lang="bn">'+U.esc(p.bn)+'</span>'}},{l:'Price',n:1,f:function(p){return U.tk(p.price)}},{l:'Stock',n:1,f:function(p){return p.stock?p.stock:U.badge('0','bad')}}],S.products))}},
+{id:'customers',label:'Customers',sub:'Every customer with order count and returns, so staff can spot repeat buyers and risky orders.',render:function(S,U){
+ var m={};S.orders.forEach(function(o){var c=m[o.phone]=m[o.phone]||{name:o.name,phone:o.phone,n:0,ret:0,val:0};c.n++;if(o.status==='Returned')c.ret++;if(o.status==='Delivered')c.val+=total(S,o)});
+ return U.card('Customers',U.table([{l:'Name',k:'name'},{l:'Mobile',k:'phone'},{l:'Orders',n:1,k:'n'},{l:'Returns',n:1,f:function(c){return c.ret?U.badge(c.ret,'bad'):0}},{l:'Delivered value',n:1,f:function(c){return U.tk(c.val)}}],Object.keys(m).map(function(k){return m[k]})))}},
+{id:'reports',label:'Reports',render:function(S,U){
+ var del=S.orders.filter(function(o){return o.status==='Delivered'}),ret=S.orders.filter(function(o){return o.status==='Returned'}),done=del.length+ret.length;
+ var top=S.products.map(function(p){return[p.name,U.sum(S.orders.filter(function(o){return o.status!=='Cancelled'}),function(o){return U.sum(o.items.filter(function(i){return i.id===p.id}),'q')}),'y']});
+ return U.kpis([['Delivered sales',U.tk(U.sum(del,function(o){return total(S,o)}))],['Cash with couriers',U.tk(U.sum(S.orders.filter(function(o){return o.status==='Shipped'}),function(o){return total(S,o)}))],['Return rate',done?Math.round(ret.length/done*100)+'%':'–'],['Orders',S.orders.length]])+U.card('Units ordered by product',U.bars(top))}}
+];
+function stockOut(S,o){for(var i=0;i<o.items.length;i++){if(pr(S,o.items[i].id).stock<o.items[i].q)return pr(S,o.items[i].id).name}o.items.forEach(function(i){pr(S,i.id).stock-=i.q});return''}
+function stockBack(S,o){o.items.forEach(function(i){pr(S,i.id).stock+=i.q})}
+C.actions={
+ goCart:function(S,d,ctx){ctx.go('cart')},goShop:function(S,d,ctx){ctx.go('shop')},
+ add:function(S,d){var p=pr(S,d.id),c=U.by(S.cart,'id',+d.id),q=c?c.q:0;if(q>=p.stock)return'No more in stock';if(c)c.q++;else S.cart.push({id:p.id,q:1});return p.name+' added to cart'},
+ minus:function(S,d){var c=U.by(S.cart,'id',+d.id);if(!c)return;c.q--;if(!c.q)S.cart.splice(S.cart.indexOf(c),1)},
+ next:function(S,d){var o=U.by(S.orders,'no',d.no),i=FLOW.indexOf(o.status);if(o.status==='New'){var miss=stockOut(S,o);if(miss)return'Not enough stock of '+miss}o.status=FLOW[i+1];return o.no+': '+o.status},
+ cancel:function(S,d){U.by(S.orders,'no',d.no).status='Cancelled';return'Order cancelled'},
+ ship:function(S,d){var o=U.by(S.orders,'no',d.no);o.status='Shipped';o.courier=d.c;o.track=(d.c==='Courier A'?'CA-':'CB-')+(55200+S.orders.length);return'Handed to '+d.c},
+ ret:function(S,d){var o=U.by(S.orders,'no',d.no);o.status='Returned';stockBack(S,o);return'Marked returned. Stock added back.'}
+};
+C.forms={
+ checkout:function(S,d,ctx){var no='NB-'+(1001+S.orders.length);S.orders.push({no:no,date:U.today(),name:d.name,phone:d.phone,area:d.area,items:S.cart.map(function(c){return{id:c.id,q:c.q}}),status:'New',courier:'',track:''});S.cart=[];ctx.go('orders');return'Order '+no+' placed. Now see it as the shop staff do.'},
+ restock:function(S,d){pr(S,d.id).stock+=+d.q;return'Stock added'}
+};
+})();
+</script>
+<script src="demo.js"></script>
+</body></html>

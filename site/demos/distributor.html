@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Distributor management demo · Agency by Anon’s Agent</title><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<script>
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+window.DEMO={id:'distributor',version:1,name:'Distributor management',
+seed:{
+ products:[{sku:'B-01',name:'Biscuit family pack',ctn:24,price:1680},{sku:'B-02',name:'Cream biscuit 75g',ctn:48,price:960},{sku:'D-01',name:'Mango drink 250ml',ctn:24,price:600},{sku:'N-01',name:'Instant noodles 4-pack',ctn:20,price:1500}],
+ depots:{'Mirpur depot':{'B-01':120,'B-02':200,'D-01':80,'N-01':60},'Uttara depot':{'B-01':60,'B-02':90,'D-01':140,'N-01':35}},
+ srs:[{name:'SR Rafiq',route:'Mirpur 10 to 12',target:90000},{name:'SR Sumon',route:'Pallabi and Kalshi',target:70000},{name:'SR Babul',route:'Uttara sectors 4 to 7',target:80000}],
+ retailers:[
+  {id:1,name:'Maa Store',area:'Mirpur 10',sr:'SR Rafiq',limit:60000,due:18400},{id:2,name:'Haque General Store',area:'Mirpur 11',sr:'SR Rafiq',limit:80000,due:42000},
+  {id:3,name:'Pallabi Mart',area:'Pallabi',sr:'SR Sumon',limit:100000,due:0},{id:4,name:'Kalshi Bazar Shop',area:'Kalshi',sr:'SR Sumon',limit:40000,due:36500},
+  {id:5,name:'Sector 7 Superstore',area:'Uttara 7',sr:'SR Babul',limit:150000,due:61000},{id:6,name:'Rony Traders',area:'Uttara 4',sr:'SR Babul',limit:50000,due:9800}],
+ orders:[
+  {no:'DO-1001',date:D(-5),rid:2,depot:'Mirpur depot',sku:'B-01',ctn:10,status:'Delivered'},{no:'DO-1002',date:D(-3),rid:5,depot:'Uttara depot',sku:'D-01',ctn:25,status:'Delivered'},
+  {no:'DO-1005',date:D(-8),rid:1,depot:'Mirpur depot',sku:'N-01',ctn:12,status:'Delivered'},{no:'DO-1006',date:D(-6),rid:4,depot:'Mirpur depot',sku:'B-02',ctn:20,status:'Delivered'},{no:'DO-1007',date:D(-4),rid:6,depot:'Uttara depot',sku:'B-01',ctn:15,status:'Delivered'},
+  {no:'DO-1003',date:D(-1),rid:3,depot:'Mirpur depot',sku:'N-01',ctn:8,status:'Approved'},{no:'DO-1004',date:D(0),rid:1,depot:'Mirpur depot',sku:'B-02',ctn:6,status:'Pending'}],
+ collections:[{date:D(-4),rid:2,amt:20000,sr:'SR Rafiq'},{date:D(-2),rid:6,amt:15000,sr:'SR Babul'}],
+ visits:{}
+}};
+(function(){
+var C=window.DEMO;
+function prod(S,s){return U.by(S.products,'sku',s)}function ret(S,id){return U.by(S.retailers,'id',+id)}
+function val(S,o){return o.ctn*prod(S,o.sku).price}
+function achieved(S,sr){return U.sum(S.orders.filter(function(o){return o.status==='Delivered'&&ret(S,o.rid).sr===sr}),function(o){return val(S,o)})}
+C.views=[
+{id:'dash',label:'Dashboard',render:function(S,U){
+ var del=S.orders.filter(function(o){return o.status==='Delivered'}),due=U.sum(S.retailers,'due'),over=S.retailers.filter(function(r){return r.due>r.limit*.8});
+ return U.kpis([['Delivered sales',U.tk(U.sum(del,function(o){return val(S,o)}))],['Market dues',U.tk(due)],['Collected',U.tk(U.sum(S.collections,'amt'))],['Orders waiting',S.orders.filter(function(o){return o.status!=='Delivered'}).length],['Retailers near credit limit',over.length]])+
+ '<div class="grid g2">'+U.card('SR target against achievement',U.bars(S.srs.map(function(s){return[s.name+' ('+Math.round(achieved(S,s.name)/s.target*100)+'%)',achieved(S,s.name),'y']}),U.tk))+
+ U.card('Near or over credit limit',U.table([{l:'Retailer',k:'name'},{l:'SR',k:'sr'},{l:'Due',n:1,f:function(r){return U.tk(r.due)}},{l:'Limit',n:1,f:function(r){return U.tk(r.limit)}}],over,{empty:'Everyone is within limit.'}))+'</div>'}},
+{id:'orders',label:'Orders',sub:'An SR books an order for a retailer. The office approves it (credit limit is checked) and delivery takes stock from the depot.',render:function(S,U){
+ return U.card('New order from the field',U.form('order',[{n:'rid',l:'Retailer',t:'select',o:S.retailers.map(function(r){return[r.id,r.name+' · '+r.sr]})},{n:'sku',l:'Product',t:'select',o:S.products.map(function(p){return[p.sku,p.name+' · '+U.tk(p.price)+'/ctn']})},{n:'ctn',l:'Cartons',t:'number',min:1},{n:'depot',l:'Depot',t:'select',o:Object.keys(S.depots)}],'Book order'))+
+ U.card('Orders',U.table([{l:'No',k:'no'},{l:'Date',f:function(o){return U.fdate(o.date)}},{l:'Retailer',f:function(o){return U.esc(ret(S,o.rid).name)}},{l:'Product',f:function(o){return U.esc(prod(S,o.sku).name)+' × '+o.ctn+' ctn'}},{l:'Depot',k:'depot'},{l:'Value',n:1,f:function(o){return U.tk(val(S,o))}},{l:'Status',f:function(o){return U.badge(o.status,o.status==='Delivered'?'ok':o.status==='Approved'?'blue':o.status==='Rejected'?'bad':'warn')}},{l:'',f:function(o){return o.status==='Pending'?U.btn('Approve','approve',{no:o.no},'s'):o.status==='Approved'?U.btn('Delivered','deliver',{no:o.no},'y s'):''}}],S.orders.slice().reverse()))}},
+{id:'retailers',label:'Retailers and dues',sub:'Every shop with its SR, credit limit and what it owes. Record a collection and the due drops.',render:function(S,U){
+ return U.card('Record collection',U.form('collect',[{n:'rid',l:'Retailer',t:'select',o:S.retailers.map(function(r){return[r.id,r.name+' · due '+U.tk(r.due)]})},{n:'amt',l:'Amount (৳)',t:'number',min:1}],'Save collection'))+
+ U.card('Retailers',U.table([{l:'Retailer',k:'name'},{l:'Area',k:'area'},{l:'SR',k:'sr'},{l:'Credit limit',n:1,f:function(r){return U.tk(r.limit)}},{l:'Due',n:1,f:function(r){return U.tk(r.due)}},{l:'',f:function(r){var p=r.due/r.limit;return U.badge(p>1?'Over limit':p>.8?'Near limit':'OK',p>1?'bad':p>.8?'warn':'ok')}}],S.retailers))+
+ U.card('Collections',U.table([{l:'Date',f:function(c){return U.fdate(c.date)}},{l:'Retailer',f:function(c){return U.esc(ret(S,c.rid).name)}},{l:'SR',k:'sr'},{l:'Amount',n:1,f:function(c){return U.tk(c.amt)}}],S.collections.slice().reverse()))}},
+{id:'stock',label:'Depot stock',sub:'Cartons in each depot. Delivery takes stock out, and a transfer moves it between depots.',render:function(S,U){
+ var deps=Object.keys(S.depots);
+ return U.card('Stock in cartons',U.table([{l:'Product',k:'name'}].concat(deps.map(function(d){return{l:d,n:1,f:function(p){var q=S.depots[d][p.sku];return q<20?U.badge(q+' low','bad'):q}}}),[{l:'Total',n:1,f:function(p){return U.sum(deps,function(d){return S.depots[d][p.sku]})}}]),S.products))+
+ U.card('Transfer between depots',U.form('transfer',[{n:'sku',l:'Product',t:'select',o:S.products.map(function(p){return[p.sku,p.name]})},{n:'from',l:'From',t:'select',o:deps},{n:'to',l:'To',t:'select',o:deps,v:deps[1]},{n:'ctn',l:'Cartons',t:'number',min:1}],'Transfer'))}},
+{id:'routes',label:'SR routes',sub:'Today’s visit list for each SR. Marking a visit shows the office who has been covered.',render:function(S,U){
+ var t=U.today(),v=S.visits[t]||{};
+ return S.srs.map(function(s){return U.card(U.esc(s.name)+' · '+U.esc(s.route),U.table([{l:'Shop',k:'name'},{l:'Area',k:'area'},{l:'Due',n:1,f:function(r){return U.tk(r.due)}},{l:'Visit',f:function(r){return v[r.id]?U.badge(v[r.id],v[r.id]==='Order taken'?'ok':''):U.btn('Order taken','visit',{id:r.id,v:'Order taken'},'s')+' '+U.btn('No order','visit',{id:r.id,v:'No order'},'o s')}}],S.retailers.filter(function(r){return r.sr===s.name})))}).join('')}},
+{id:'targets',label:'Targets',render:function(S,U){
+ return U.card('This month',U.table([{l:'SR',k:'name'},{l:'Route',k:'route'},{l:'Target',n:1,f:function(s){return U.tk(s.target)}},{l:'Achieved',n:1,f:function(s){return U.tk(achieved(S,s.name))}},{l:'Progress',f:function(s){var p=Math.round(achieved(S,s.name)/s.target*100);return U.badge(p+'%',p>=80?'ok':p>=40?'warn':'bad')}}],S.srs))}}
+];
+C.actions={
+ approve:function(S,d){var o=U.by(S.orders,'no',d.no),r=ret(S,o.rid);if(r.due+val(S,o)>r.limit){o.status='Rejected';return'Rejected: '+r.name+' would go over its credit limit'}o.status='Approved';return'Approved'},
+ deliver:function(S,d){var o=U.by(S.orders,'no',d.no),st=S.depots[o.depot];if(st[o.sku]<o.ctn)return'Not enough stock in '+o.depot;st[o.sku]-=o.ctn;ret(S,o.rid).due+=val(S,o);o.status='Delivered';return'Delivered. Stock and dues updated.'},
+ visit:function(S,d){var t=U.today();S.visits[t]=S.visits[t]||{};S.visits[t][d.id]=d.v;return'Visit saved'}
+};
+C.forms={
+ order:function(S,d){S.orders.push({no:'DO-'+(1001+S.orders.length),date:U.today(),rid:+d.rid,depot:d.depot,sku:d.sku,ctn:+d.ctn,status:'Pending'});return'Order booked'},
+ collect:function(S,d){var r=ret(S,d.rid),a=Math.min(+d.amt,r.due);if(!a)return'Nothing due from this retailer';r.due-=a;S.collections.push({date:U.today(),rid:r.id,amt:a,sr:r.sr});return'Collection saved'},
+ transfer:function(S,d){if(d.from===d.to)return'Pick two different depots';var q=+d.ctn;if(S.depots[d.from][d.sku]<q)return'Not enough stock in '+d.from;S.depots[d.from][d.sku]-=q;S.depots[d.to][d.sku]+=q;return'Transferred'}
+};
+})();
+</script>
+<script src="demo.js"></script>
+</body></html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Accounts software demo · Agency by Anon’s Agent</title><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<script>
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+var ACC=[
+ ['1010','Cash in hand','asset'],['1020','Bank account','asset'],['1100','Accounts receivable','asset'],['1200','Office equipment','asset'],
+ ['2010','Accounts payable','liability'],['2100','VAT payable','liability'],
+ ['3010','Owner capital','equity'],
+ ['4010','Sales income','income'],['4020','Service income','income'],
+ ['5010','Salaries','expense'],['5020','Office rent','expense'],['5030','Utilities','expense'],['5040','Marketing','expense'],['5050','Purchases','expense']
+].map(function(a){return{code:a[0],name:a[1],type:a[2]}});
+function V(no,date,type,dr,cr,amt,narr,project){return{no:no,date:date,type:type,narr:narr,project:project||'',lines:[{acc:dr,dr:amt,cr:0},{acc:cr,dr:0,cr:amt}]}}
+window.DEMO={id:'accounts',version:1,name:'Accounts software',
+seed:{accounts:ACC,projects:['Head office','Project A','Project B'],
+ vouchers:[
+  V('JV-1001',D(-40),'Journal','1020','3010',1500000,'Opening capital'),
+  V('PV-1002',D(-38),'Payment','1200','1020',180000,'Laptops and printer','Head office'),
+  V('RV-1003',D(-30),'Receipt','1020','4010',420000,'Sale to Rahman Traders','Project A'),
+  V('JV-1004',D(-28),'Journal','1100','4020',260000,'Invoice INV-221 to Karim & Sons','Project B'),
+  V('PV-1005',D(-25),'Payment','5020','1020',65000,'Office rent','Head office'),
+  V('PV-1006',D(-20),'Payment','5010','1020',310000,'Salaries','Head office'),
+  V('JV-1007',D(-18),'Journal','5050','2010',145000,'Materials from Dhaka Supplies on credit','Project A'),
+  V('RV-1008',D(-12),'Receipt','1010','4010',95000,'Counter sales','Project A'),
+  V('PV-1009',D(-9),'Payment','5040','1020',40000,'Facebook ads','Head office'),
+  V('RV-1010',D(-6),'Receipt','1020','1100',150000,'Part payment from Karim & Sons','Project B'),
+  V('PV-1011',D(-4),'Payment','2010','1020',80000,'Part payment to Dhaka Supplies','Project A'),
+  V('PV-1012',D(-2),'Payment','5030','1010',12500,'Electricity and internet','Head office')
+ ]},
+views:[]};
+(function(){
+var C=window.DEMO;
+function acc(S,c){return U.by(S.accounts,'code',c)||{name:c}}
+function bal(S,code,proj){var d=0,c=0;S.vouchers.forEach(function(v){if(proj&&v.project!==proj)return;v.lines.forEach(function(l){if(l.acc===code){d+=+l.dr;c+=+l.cr}})});return{dr:d,cr:c,net:d-c}}
+function nat(S,a,proj){var b=bal(S,a.code,proj);return(a.type==='asset'||a.type==='expense')?b.net:-b.net}
+function totals(S,type,proj){return U.sum(S.accounts.filter(function(a){return a.type===type}),function(a){return nat(S,a,proj)})}
+function opts(S,types){return S.accounts.filter(function(a){return!types||types.indexOf(a.type)>=0}).map(function(a){return[a.code,a.code+' '+a.name]})}
+C.views=[
+{id:'dash',label:'Dashboard',sub:'Live from the vouchers below. Add one and watch these numbers change.',render:function(S,U){
+ var cash=nat(S,acc(S,'1010'))+nat(S,acc(S,'1020')),inc=totals(S,'income'),exp=totals(S,'expense');
+ return U.kpis([['Cash and bank',U.tk(cash)],['Income',U.tk(inc)],['Expenses',U.tk(exp)],['Net profit',U.tk(inc-exp),inc-exp>=0?'Profit':'Loss'],['Receivable',U.tk(nat(S,acc(S,'1100')))],['Payable',U.tk(nat(S,acc(S,'2010')))]])+
+ '<div class="grid g2">'+U.card('Expenses by account',U.bars(S.accounts.filter(function(a){return a.type==='expense'}).map(function(a){return[a.name,nat(S,a)]}),U.tk))+
+ U.card('Profit by project',U.bars(S.projects.map(function(p){return[p,totals(S,'income',p)-totals(S,'expense',p),'y']}),U.tk))+'</div>'}},
+{id:'vouchers',label:'Vouchers',sub:'Payment, receipt and journal vouchers. Every voucher posts a balanced debit and credit.',render:function(S,U){
+ return U.card('New voucher',U.form('voucher',[{n:'type',l:'Type',t:'select',o:['Payment','Receipt','Journal']},{n:'date',l:'Date',t:'date',v:U.today()},{n:'dr',l:'Debit account',t:'select',o:opts(S)},{n:'cr',l:'Credit account',t:'select',o:opts(S),v:'1020'},{n:'amt',l:'Amount (৳)',t:'number',min:1},{n:'project',l:'Project',t:'select',o:S.projects},{n:'narr',l:'Narration',ph:'What is it for?'}],'Post voucher'))+
+ U.card('All vouchers',U.table([{l:'No',k:'no'},{l:'Date',f:function(v){return U.fdate(v.date)}},{l:'Type',f:function(v){return U.badge(v.type,v.type==='Receipt'?'ok':v.type==='Payment'?'warn':'blue')}},{l:'Debit',f:function(v){return U.esc(acc(S,v.lines[0].acc).name)}},{l:'Credit',f:function(v){return U.esc(acc(S,v.lines[1].acc).name)}},{l:'Project',k:'project'},{l:'Narration',k:'narr'},{l:'Amount',n:1,f:function(v){return U.tk(v.lines[0].dr)}}],S.vouchers.slice().reverse()))}},
+{id:'ledger',label:'General ledger',sub:'Pick an account to see every entry and the running balance.',render:function(S,U){
+ var code=S.ui.ledger||'1020',a=acc(S,code),run=0,rows=[];
+ S.vouchers.slice().sort(function(x,y){return x.date<y.date?-1:1}).forEach(function(v){v.lines.forEach(function(l){if(l.acc!==code)return;var other=v.lines.filter(function(o){return o!==l})[0];run+=(a.type==='asset'||a.type==='expense')?(l.dr-l.cr):(l.cr-l.dr);rows.push({date:v.date,no:v.no,other:acc(S,other.acc).name,narr:v.narr,dr:l.dr,cr:l.cr,bal:run})})});
+ return U.card('','<label class="muted" style="display:grid;gap:4px;max-width:320px;font-weight:600;font-size:13px">Account<select data-change="ledger">'+opts(S).map(function(o){return'<option value="'+o[0]+'"'+(o[0]===code?' selected':'')+'>'+U.esc(o[1])+'</option>'}).join('')+'</select></label>')+
+ U.card(U.esc(a.code+' '+a.name),U.table([{l:'Date',f:function(r){return U.fdate(r.date)}},{l:'Voucher',k:'no'},{l:'Against',k:'other'},{l:'Narration',k:'narr'},{l:'Debit',n:1,f:function(r){return r.dr?U.tk(r.dr):''}},{l:'Credit',n:1,f:function(r){return r.cr?U.tk(r.cr):''}},{l:'Balance',n:1,f:function(r){return U.tk(r.bal)}}],rows,{empty:'No entries for this account yet.'}))}},
+{id:'tb',label:'Trial balance',sub:'Debit and credit totals always match. If they did not, the software would refuse the voucher.',render:function(S,U){
+ var rows=S.accounts.map(function(a){var b=bal(S,a.code);return{code:a.code,name:a.name,dr:b.net>0?b.net:0,cr:b.net<0?-b.net:0}}).filter(function(r){return r.dr||r.cr});
+ var td=U.sum(rows,'dr'),tc=U.sum(rows,'cr');rows.push({_tot:1,code:'',name:'Total',dr:td,cr:tc});
+ return U.card(td===tc?U.badge('Balanced','ok'):U.badge('Not balanced','bad'),U.table([{l:'Code',k:'code'},{l:'Account',k:'name'},{l:'Debit',n:1,f:function(r){return r.dr?U.tk(r.dr):''}},{l:'Credit',n:1,f:function(r){return r.cr?U.tk(r.cr):''}}],rows))}},
+{id:'pl',label:'Profit and loss',render:function(S,U){
+ var proj=S.ui.plproj||'';
+ function sec(type){return S.accounts.filter(function(a){return a.type===type}).map(function(a){return{name:a.name,v:nat(S,a,proj||null)}}).filter(function(r){return r.v})}
+ var inc=sec('income'),exp=sec('expense'),ti=U.sum(inc,'v'),te=U.sum(exp,'v');
+ var col=[{l:'Account',k:'name'},{l:'Amount',n:1,f:function(r){return U.tk(r.v)}}];
+ return U.card('','<label class="muted" style="display:grid;gap:4px;max-width:320px;font-weight:600;font-size:13px">Project<select data-change="plproj"><option value="">All projects</option>'+S.projects.map(function(p){return'<option'+(p===proj?' selected':'')+'>'+U.esc(p)+'</option>'}).join('')+'</select></label>')+
+ '<div class="grid g2">'+U.card('Income',U.table(col,inc.concat([{_tot:1,name:'Total income',v:ti}])))+U.card('Expenses',U.table(col,exp.concat([{_tot:1,name:'Total expenses',v:te}])))+'</div>'+
+ U.kpis([['Net '+(ti-te>=0?'profit':'loss')+(proj?' · '+proj:''),U.tk(ti-te)]])}},
+{id:'bs',label:'Balance sheet',render:function(S,U){
+ function sec(type){return S.accounts.filter(function(a){return a.type===type}).map(function(a){return{name:a.name,v:nat(S,a)}}).filter(function(r){return r.v})}
+ var as=sec('asset'),li=sec('liability'),eq=sec('equity'),profit=totals(S,'income')-totals(S,'expense');eq.push({name:'Profit for the period',v:profit});
+ var ta=U.sum(as,'v'),tl=U.sum(li,'v')+U.sum(eq,'v'),col=[{l:'Item',k:'name'},{l:'Amount',n:1,f:function(r){return U.tk(r.v)}}];
+ return '<div class="grid g2">'+U.card('Assets',U.table(col,as.concat([{_tot:1,name:'Total assets',v:ta}])))+U.card('Liabilities and equity',U.table(col,li.concat(eq,[{_tot:1,name:'Total',v:tl}])))+'</div>'+U.card('',ta===tl?U.badge('Assets equal liabilities plus equity','ok'):U.badge('Does not balance','bad'))}},
+{id:'cash',label:'Cash flow',sub:'Money in and out of cash and bank, grouped by what it was for.',render:function(S,U){
+ var m={};S.vouchers.forEach(function(v){v.lines.forEach(function(l){if(l.acc!=='1010'&&l.acc!=='1020')return;var o=v.lines.filter(function(x){return x!==l})[0];if(o.acc==='1010'||o.acc==='1020')return;var k=acc(S,o.acc).name;m[k]=(m[k]||0)+(l.dr-l.cr)})});
+ var rows=Object.keys(m).map(function(k){return[k,m[k],m[k]>=0?'y':'']}),net=U.sum(rows,function(r){return r[1]});
+ return U.kpis([['Money in',U.tk(U.sum(rows.filter(function(r){return r[1]>0}),function(r){return r[1]}))],['Money out',U.tk(-U.sum(rows.filter(function(r){return r[1]<0}),function(r){return r[1]}))],['Net change',U.tk(net)]])+U.card('By purpose (yellow is money in)',U.bars(rows,U.tk))}},
+{id:'arap',label:'Receivable and payable',sub:'Who owes you, and whom you owe. Record a payment and the balance updates everywhere.',render:function(S,U){
+ return '<div class="grid g2">'+U.card('Receivable',U.kpis([['Customers owe you',U.tk(nat(S,acc(S,'1100')))]])+U.form('recv',[{n:'amt',l:'Payment received (৳)',t:'number',min:1},{n:'narr',l:'From',ph:'Customer name'}],'Record receipt'))+
+ U.card('Payable',U.kpis([['You owe suppliers',U.tk(nat(S,acc(S,'2010')))]])+U.form('pay',[{n:'amt',l:'Payment made (৳)',t:'number',min:1},{n:'narr',l:'To',ph:'Supplier name'}],'Record payment'))+'</div>'}}
+];
+function post(S,type,dr,cr,amt,narr,proj,date){var p=type==='Payment'?'PV':type==='Receipt'?'RV':'JV';S.vouchers.push(V(p+'-'+(1001+S.vouchers.length),date||U.today(),type,dr,cr,+amt,narr||'',proj||''))}
+C.forms={
+ voucher:function(S,d){if(d.dr===d.cr)return'Debit and credit must be different accounts';if(!(+d.amt>0))return'Enter an amount';post(S,d.type,d.dr,d.cr,d.amt,d.narr,d.project,d.date);return'Voucher posted'},
+ recv:function(S,d){post(S,'Receipt','1020','1100',d.amt,'Payment from '+(d.narr||'customer'));return'Receipt recorded'},
+ pay:function(S,d){post(S,'Payment','2010','1020',d.amt,'Payment to '+(d.narr||'supplier'));return'Payment recorded'}
+};
+C.changes={ledger:function(S,v){S.ui.ledger=v},plproj:function(S,v){S.ui.plproj=v}};
+})();
+</script>
+<script src="demo.js"></script>
+</body></html>

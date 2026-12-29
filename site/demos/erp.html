@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ERP demo · Agency by Anon’s Agent</title><meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
+<body>
+<script>
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+window.DEMO={id:'erp',version:1,name:'ERP solution',
+seed:{
+ items:[{sku:'P-101',name:'LED bulb 12W',unit:'pcs',stock:840,min:300,cost:95,price:140},{sku:'P-102',name:'LED tube 20W',unit:'pcs',stock:210,min:250,cost:210,price:310},{sku:'P-103',name:'Ceiling fan 56 in',unit:'pcs',stock:64,min:40,cost:2650,price:3400},{sku:'P-104',name:'Switch board 4 gang',unit:'pcs',stock:1500,min:500,cost:48,price:85},{sku:'P-105',name:'Copper wire 1.5 rm (coil)',unit:'coil',stock:38,min:50,cost:2150,price:2700}],
+ customers:['Rahman Electric','Bismillah Traders','City Lights','New Market Hardware'],
+ suppliers:['Dhaka Supplies','Chattogram Imports','Star Wire Ltd'],
+ sales:[
+  {no:'SO-1001',date:D(-12),cust:'Rahman Electric',lines:[{sku:'P-101',qty:200},{sku:'P-104',qty:300}],status:'Delivered',paid:true},
+  {no:'SO-1002',date:D(-7),cust:'City Lights',lines:[{sku:'P-103',qty:10}],status:'Delivered',paid:false},
+  {no:'SO-1003',date:D(-2),cust:'Bismillah Traders',lines:[{sku:'P-102',qty:80},{sku:'P-105',qty:6}],status:'Confirmed',paid:false}
+ ],
+ purchases:[
+  {no:'PR-1001',date:D(-9),sup:'Star Wire Ltd',sku:'P-105',qty:40,status:'Received'},
+  {no:'PR-1002',date:D(-3),sup:'Chattogram Imports',sku:'P-102',qty:300,status:'PO sent'},
+  {no:'PR-1003',date:D(-1),sup:'Dhaka Supplies',sku:'P-101',qty:500,status:'Requested'}
+ ],
+ staff:[{name:'Store keeper',dept:'Store',basic:22000,abs:0},{name:'Sales executive 1',dept:'Sales',basic:25000,abs:1},{name:'Sales executive 2',dept:'Sales',basic:25000,abs:0},{name:'Accountant',dept:'Accounts',basic:30000,abs:2},{name:'Delivery man',dept:'Logistics',basic:16000,abs:0}],
+ att:{},
+ adjust:[]
+}};
+(function(){
+var C=window.DEMO,PSTEPS=['Requested','Approved','PO sent','Received'];
+function item(S,s){return U.by(S.items,'sku',s)}
+function soVal(S,o){return U.sum(o.lines,function(l){return l.qty*item(S,l.sku).price})}
+function soCost(S,o){return U.sum(o.lines,function(l){return l.qty*item(S,l.sku).cost})}
+function prVal(S,p){return p.qty*item(S,p.sku).cost}
+C.views=[
+{id:'dash',label:'Dashboard',sub:'One system for sales, purchase, stock, people and money. Every number here comes from the other screens.',render:function(S,U){
+ var del=S.sales.filter(function(o){return o.status==='Delivered'}),rev=U.sum(del,function(o){return soVal(S,o)}),cogs=U.sum(del,function(o){return soCost(S,o)});
+ var low=S.items.filter(function(i){return i.stock<i.min}),recv=U.sum(del.filter(function(o){return!o.paid}),function(o){return soVal(S,o)});
+ return U.kpis([['Sales delivered',U.tk(rev)],['Gross profit',U.tk(rev-cogs),rev?Math.round((rev-cogs)/rev*100)+'% margin':''],['Stock value',U.tk(U.sum(S.items,function(i){return i.stock*i.cost}))],['Customers owe',U.tk(recv)],['Items below minimum',low.length],['Open purchase requests',S.purchases.filter(function(p){return p.status!=='Received'}).length]])+
+ '<div class="grid g2">'+U.card('Stock against minimum',U.bars(S.items.map(function(i){return[i.name,i.stock,i.stock<i.min?'':'y']}),function(v){return U.num(v)}))+U.card('Low stock',U.table([{l:'Item',k:'name'},{l:'In stock',n:1,f:function(i){return U.num(i.stock)}},{l:'Minimum',n:1,f:function(i){return U.num(i.min)}},{l:'',f:function(i){return U.btn('Request purchase','reqLow',{sku:i.sku},'s')}}],low,{empty:'All items are above minimum.'}))+'</div>'}},
+{id:'sales',label:'Sales',sub:'Confirm an order, deliver it (stock goes down) and record payment (receivable goes down).',render:function(S,U){
+ return U.card('New sales order',U.form('so',[{n:'cust',l:'Customer',t:'select',o:S.customers},{n:'sku',l:'Item',t:'select',o:S.items.map(function(i){return[i.sku,i.name+' · '+U.tk(i.price)]})},{n:'qty',l:'Quantity',t:'number',min:1}],'Create order'))+
+ U.card('Orders',U.table([{l:'No',k:'no'},{l:'Date',f:function(o){return U.fdate(o.date)}},{l:'Customer',k:'cust'},{l:'Items',f:function(o){return o.lines.map(function(l){return U.esc(item(S,l.sku).name)+' × '+l.qty}).join('<br>')}},{l:'Value',n:1,f:function(o){return U.tk(soVal(S,o))}},{l:'Status',f:function(o){return U.badge(o.status,o.status==='Delivered'?'ok':'blue')+' '+(o.status==='Delivered'?U.badge(o.paid?'Paid':'Due',o.paid?'ok':'warn'):'')}},{l:'',f:function(o){return o.status==='Confirmed'?U.btn('Deliver','deliver',{no:o.no},'s'):!o.paid?U.btn('Payment received','paid',{no:o.no},'y s'):''}}],S.sales.slice().reverse()))}},
+{id:'purchase',label:'Purchase',sub:'Request → approve → send purchase order → receive goods (GRN). Receiving adds the stock.',render:function(S,U){
+ return U.card('New purchase request',U.form('pr',[{n:'sku',l:'Item',t:'select',o:S.items.map(function(i){return[i.sku,i.name]})},{n:'qty',l:'Quantity',t:'number',min:1},{n:'sup',l:'Supplier',t:'select',o:S.suppliers}],'Raise request'))+
+ U.card('Purchase pipeline',U.table([{l:'No',k:'no'},{l:'Date',f:function(p){return U.fdate(p.date)}},{l:'Item',f:function(p){return U.esc(item(S,p.sku).name)}},{l:'Qty',n:1,k:'qty'},{l:'Supplier',k:'sup'},{l:'Value',n:1,f:function(p){return U.tk(prVal(S,p))}},{l:'Status',f:function(p){return U.badge(p.status,p.status==='Received'?'ok':'warn')}},{l:'',f:function(p){var i=PSTEPS.indexOf(p.status);return i<3?U.btn(['Approve','Send PO','Receive goods'][i],'prNext',{no:p.no},i===2?'y s':'s'):''}}],S.purchases.slice().reverse()))}},
+{id:'stock',label:'Inventory',sub:'Live stock with value. Adjust for damage or a stock count, and every change is logged.',render:function(S,U){
+ return U.card('Stock',U.table([{l:'SKU',k:'sku'},{l:'Item',k:'name'},{l:'Unit',k:'unit'},{l:'In stock',n:1,f:function(i){return U.num(i.stock)}},{l:'Minimum',n:1,f:function(i){return U.num(i.min)}},{l:'Cost',n:1,f:function(i){return U.tk(i.cost)}},{l:'Value',n:1,f:function(i){return U.tk(i.stock*i.cost)}},{l:'',f:function(i){return i.stock<i.min?U.badge('Low','bad'):U.badge('OK','ok')}}],S.items))+
+ U.card('Stock adjustment',U.form('adj',[{n:'sku',l:'Item',t:'select',o:S.items.map(function(i){return[i.sku,i.name]})},{n:'qty',l:'Change (use minus for loss)',t:'number'},{n:'why',l:'Reason',t:'select',o:['Damaged','Stock count','Sample given','Returned to supplier']}],'Adjust'))+
+ U.card('Adjustment log',U.table([{l:'Date',f:function(a){return U.fdate(a.date)}},{l:'Item',f:function(a){return U.esc(item(S,a.sku).name)}},{l:'Change',n:1,k:'qty'},{l:'Reason',k:'why'}],S.adjust.slice().reverse(),{empty:'No adjustments yet.'}))}},
+{id:'hr',label:'HR and payroll',sub:'Mark today’s attendance, then see the month’s salary sheet with absence deductions (26 working days).',render:function(S,U){
+ var t=U.today(),att=S.att[t]||{};
+ var rows=S.staff.map(function(s){var ded=Math.round(s.basic/26*s.abs);return{name:s.name,dept:s.dept,basic:s.basic,abs:s.abs,ded:ded,net:s.basic-ded}});
+ return U.card('Attendance for '+U.fdate(t),U.table([{l:'Employee',k:'name'},{l:'Department',k:'dept'},{l:'Today',f:function(s){var v=att[s.name];return v?U.badge(v,v==='Present'?'ok':'bad'):U.btn('Present','att',{n:s.name,v:'Present'},'s')+' '+U.btn('Absent','att',{n:s.name,v:'Absent'},'o s')}}],S.staff))+
+ U.card('Salary sheet',U.table([{l:'Employee',k:'name'},{l:'Basic',n:1,f:function(r){return U.tk(r.basic)}},{l:'Days absent',n:1,k:'abs'},{l:'Deduction',n:1,f:function(r){return r.ded?U.tk(r.ded):'–'}},{l:'Net pay',n:1,f:function(r){return U.tk(r.net)}}],rows.concat([{_tot:1,name:'Total',basic:U.sum(rows,'basic'),abs:U.sum(rows,'abs'),ded:U.sum(rows,'ded'),net:U.sum(rows,'net')}])))}},
+{id:'reports',label:'Reports',render:function(S,U){
+ var bySku=S.items.map(function(i){var q=U.sum(S.sales.filter(function(o){return o.status==='Delivered'}),function(o){return U.sum(o.lines.filter(function(l){return l.sku===i.sku}),'qty')});return[i.name,q*(i.price-i.cost),'y']});
+ var byCust=S.customers.map(function(c){return[c,U.sum(S.sales.filter(function(o){return o.cust===c}),function(o){return soVal(S,o)})]});
+ return '<div class="grid g2">'+U.card('Gross profit by item (delivered)',U.bars(bySku,U.tk))+U.card('Sales by customer',U.bars(byCust,U.tk))+'</div>'}}
+];
+C.actions={
+ deliver:function(S,d){var o=U.by(S.sales,'no',d.no);for(var i=0;i<o.lines.length;i++){var it=item(S,o.lines[i].sku);if(it.stock<o.lines[i].qty)return'Not enough '+it.name+' in stock'}o.lines.forEach(function(l){item(S,l.sku).stock-=l.qty});o.status='Delivered';return'Delivered. Stock updated.'},
+ paid:function(S,d){U.by(S.sales,'no',d.no).paid=true;return'Payment recorded'},
+ prNext:function(S,d){var p=U.by(S.purchases,'no',d.no),i=PSTEPS.indexOf(p.status);p.status=PSTEPS[i+1];if(p.status==='Received'){item(S,p.sku).stock+=p.qty;return'Goods received. Stock added.'}return p.no+': '+p.status},
+ reqLow:function(S,d,ctx){var i=item(S,d.sku);S.purchases.push({no:'PR-'+(1001+S.purchases.length),date:U.today(),sup:S.suppliers[0],sku:d.sku,qty:i.min*2-i.stock,status:'Requested'});ctx.go('purchase');return'Purchase request raised'},
+ att:function(S,d){var t=U.today();S.att[t]=S.att[t]||{};S.att[t][d.n]=d.v;if(d.v==='Absent')U.by(S.staff,'name',d.n).abs+=1;return d.n+': '+d.v}
+};
+C.forms={
+ so:function(S,d){S.sales.push({no:'SO-'+(1001+S.sales.length),date:U.today(),cust:d.cust,lines:[{sku:d.sku,qty:+d.qty}],status:'Confirmed',paid:false});return'Order created'},
+ pr:function(S,d){S.purchases.push({no:'PR-'+(1001+S.purchases.length),date:U.today(),sup:d.sup,sku:d.sku,qty:+d.qty,status:'Requested'});return'Request raised'},
+ adj:function(S,d){var i=item(S,d.sku),q=+d.qty;if(!q)return'Enter a change';if(i.stock+q<0)return'Stock cannot go below zero';i.stock+=q;S.adjust.push({date:U.today(),sku:d.sku,qty:q,why:d.why});return'Stock adjusted'}
+};
+})();
+</script>
+<script src="demo.js"></script>
+</body></html>

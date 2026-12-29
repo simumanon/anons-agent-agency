@@ -47,7 +47,7 @@ h1{font-size:clamp(44px,6.1vw,82px);line-height:.98}
 @media(max-width:640px){nav a:not(.me):not(.btn){display:none}}
 </style>
 <header class="hero" id="top"><div class="w">
-  <nav aria-label="Main"><a class="me" href="#top">Agency by Anon’s Agent</a><a href="#services">Services</a><a href="#work">Work</a><a href="#vision">Vision</a><a href="#terms">Terms</a><a class="btn" href="#contact">Free audit</a></nav>
+  <nav aria-label="Main"><a class="me" href="#top">Agency by Anon’s Agent</a><a href="#services">Services</a><a href="#solutions">Software</a><a href="#work">Work</a><a href="#vision">Vision</a><a href="#terms">Terms</a><a class="btn" href="#contact">Free audit</a></nav>
   <div class="top">
     <div class="note"><h1>We work with your business, not just for it</h1>
       <p>Websites, CRM, automation, Meta ads and branding, planned together so each part helps the next one.</p>
@@ -85,6 +85,48 @@ h1{font-size:clamp(44px,6.1vw,82px);line-height:.98}
     <li><h3>Social media and content</h3><p>A posting plan, captions, visuals and reels in your brand’s own voice.</p><p>Bangla and English copy</p></li>
     <li><h3>Branding</h3><p>Logo, colours, voice and ready-to-use creatives that stay consistent everywhere.</p><p>Logo, brand kit, ad creatives</p></li>
   </ul>
+</div></section>
+
+
+<style>
+#solutions{background:#f4f4ea}
+.sols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.sols article{background:#fff;border-radius:20px;padding:clamp(24px,3vw,34px);display:flex;flex-direction:column;gap:14px;border:2px solid transparent}
+.sols article.wide{grid-column:1/-1;background:var(--ink);color:#fff}.sols article.wide .soft{color:#c9c9bd}.sols article.wide li{border-color:#3a3a31}
+.sols .k{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.02em;background:var(--y);color:var(--ink);border-radius:99px;padding:3px 12px;align-self:flex-start}
+.sols h3{font-size:clamp(24px,2.4vw,30px)}.sols .soft{color:var(--soft)}
+.sols ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px}.sols li{padding-block:8px;border-top:1px solid var(--line);font-size:15px}
+.sols .row{margin-top:auto;padding-top:6px}.sols .btn{min-height:48px}.sols small{font-size:14px;color:var(--soft)}
+.sols article.wide .btn{background:var(--y);color:var(--ink)}
+.demo-note{margin-top:22px;font-size:16px;color:var(--soft);max-width:80ch}
+@media(max-width:900px){.sols{grid-template-columns:minmax(0,1fr)}}@media(max-width:520px){.sols ul{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="solutions"><div class="w">
+  <div class="two"><h2>Software we build, with demos you can try</h2><p class="lead">Each system is built around how your team already works. Open a demo, click through it with sample data, then tell us what yours needs.</p></div>
+  <div class="sols">
+    <article><span class="k">Real estate</span><h3>Real estate ERP</h3><p class="soft">For land and apartment developers: plots, leads, bookings, instalments, project costs and staff in one place.</p>
+      <ul><li>Plot or flat inventory with status</li><li>Lead pipeline and follow-ups</li><li>Bookings and instalment schedules</li><li>Dues and collection tracking</li><li>Project budget against actual cost</li><li>Requisition, purchase and goods received</li><li>Salary sheet from attendance</li><li>Sales forecast and tasks</li></ul>
+      <div class="row"><a class="btn" href="demos/real-estate-erp.html">Try the demo</a></div></article>
+    <article><span class="k">Accounts</span><h3>Accounts software</h3><p class="soft">Double-entry accounts that a non-accountant can use, with reports that are ready when the owner asks.</p>
+      <ul><li>Payment, receipt and journal vouchers</li><li>Chart of accounts and general ledger</li><li>Trial balance</li><li>Profit and loss, by project too</li><li>Balance sheet</li><li>Cash flow</li><li>Receivable and payable</li><li>Bank and cash books</li></ul>
+      <div class="row"><a class="btn" href="demos/accounts.html">Try the demo</a></div></article>
+    <article><span class="k">ERP</span><h3>ERP solution</h3><p class="soft">Sales, purchase, stock, people and money in one system, so each department works from the same numbers.</p>
+      <ul><li>Sales orders, delivery and dues</li><li>Purchase request, PO and goods received</li><li>Live stock with minimum levels</li><li>Stock adjustments with a log</li><li>Attendance and payroll</li><li>Profit by item and customer</li></ul>
+      <div class="row"><a class="btn" href="demos/erp.html">Try the demo</a></div></article>
+    <article><span class="k">Distribution</span><h3>Distributor management</h3><p class="soft">For distributors and dealers: field orders from SRs, credit limits, depot stock and market dues.</p>
+      <ul><li>Field order booking by SR</li><li>Approval with a credit limit check</li><li>Stock by depot and transfers</li><li>Retailer dues and collections</li><li>Daily route and visit list</li><li>SR targets against achievement</li></ul>
+      <div class="row"><a class="btn" href="demos/distributor.html">Try the demo</a></div></article>
+    <article><span class="k">Restaurant</span><h3>Restaurant management</h3><p class="soft">Table orders, kitchen tickets and billing for restaurants in Bangladesh, with profit and not only sales.</p>
+      <ul><li>Table plan and QR ordering</li><li>Kitchen order tickets</li><li>Bills with VAT, paid by cash, bKash or card</li><li>Menu with food cost and margin</li><li>Daily sales and gross profit</li></ul>
+      <div class="row"><a class="btn" href="demos/restaurant.html">Try the demo</a></div></article>
+    <article><span class="k">E-commerce</span><h3>E-commerce store</h3><p class="soft">A Bangla and English online shop with the admin panel behind it: cash on delivery, confirmation calls, couriers and returns.</p>
+      <ul><li>Product pages and cart</li><li>Cash on delivery checkout</li><li>Order confirmation and packing</li><li>Courier handover and tracking</li><li>Returns put stock back</li><li>Customers and return rate</li></ul>
+      <div class="row"><a class="btn" href="demos/ecommerce.html">Try the demo</a></div></article>
+    <article class="wide"><span class="k">Custom</span><h3>Customized software</h3><p class="soft">When your work does not fit a ready product, we map your process first, then build only the screens and reports your team will use. It can join modules from the systems above or start fresh.</p>
+      <ul><li>Your process mapped before any code</li><li>Bangla and English screens</li><li>Roles and approvals for each person</li><li>Reports in the format you already use</li><li>Facebook lead ads and WhatsApp connected</li><li>Training and a staff guide in Bangla</li></ul>
+      <div class="row"><a class="btn" href="https://wa.me/8801827888314?text=I%20want%20to%20discuss%20custom%20software%20for%20my%20business">Demo on request</a></div></article>
+  </div>
+  <p class="demo-note">The demos run only in your browser with made-up sample data, and nothing you enter is sent anywhere. A system we deliver runs on its own database with staff logins, roles and backups.</p>
 </div></section>
 
 <style>
