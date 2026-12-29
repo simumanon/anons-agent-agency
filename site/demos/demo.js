@@ -14,9 +14,9 @@
     return (neg ? '−' : '') + '৳' + rest + last;
   }
   function num(n) { return tk(n).replace('৳', ''); }
-  function today() { var d = new Date(); return d.toISOString().slice(0, 10); }
-  function addDays(iso, n) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
-  function addMonths(iso, n) { var d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n); return d.toISOString().slice(0, 10); }
+  function today() { var d = new Date(); return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); }
+  function addDays(iso, n) { var d = new Date(iso + 'T00:00:00'); d.setDate(d.getDate() + n); return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); }
+  function addMonths(iso, n) { var d = new Date(iso + 'T00:00:00'); d.setMonth(d.getMonth() + n); return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')); }
   function fdate(iso) { if (!iso) return ''; var d = new Date(iso + 'T00:00:00'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); }
   function nextNo(prefix, list) { return prefix + '-' + String((list.length || 0) + 1001); }
   function sum(arr, f) { return arr.reduce(function (a, x) { return a + (+(typeof f === 'function' ? f(x) : x[f]) || 0); }, 0); }
@@ -69,7 +69,7 @@
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act');
-    if (a === '_reset') { if (confirm('Clear your changes and load the sample data again?')) { localStorage.removeItem(KEY); S = load(); render(); toast('Sample data loaded again'); } return; }
+    if (a === '_reset') { try { localStorage.removeItem(KEY); } catch (er) {} S = load(); render(); toast('Sample data loaded again'); return; }
     var fn = C.actions && C.actions[a]; if (!fn) return;
     var msg = fn(S, b.dataset, ctx); save(); render(); if (msg) toast(msg);
   });
@@ -84,7 +84,7 @@
     var fn = C.changes && C.changes[f.getAttribute('data-change')]; if (!fn) return;
     fn(S, e.target.value, ctx); save(); render();
   });
-  window.addEventListener('hashchange', function () { render(); window.scrollTo(0, 0); });
+  window.addEventListener('hashchange', function () { render(); try { window.scrollTo(0, 0); } catch (er) {} });
 
   document.body.insertAdjacentHTML('afterbegin',
     '<div class="bar"><b>' + esc(C.name) + '<small>Demo with made-up sample data</small></b>' +

@@ -4,7 +4,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
 <body>
 <script>
-var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
 window.DEMO={id:'erp',version:1,name:'ERP solution',
 seed:{
  items:[{sku:'P-101',name:'LED bulb 12W',unit:'pcs',stock:840,min:300,cost:95,price:140},{sku:'P-102',name:'LED tube 20W',unit:'pcs',stock:210,min:250,cost:210,price:310},{sku:'P-103',name:'Ceiling fan 56 in',unit:'pcs',stock:64,min:40,cost:2650,price:3400},{sku:'P-104',name:'Switch board 4 gang',unit:'pcs',stock:1500,min:500,cost:48,price:85},{sku:'P-105',name:'Copper wire 1.5 rm (coil)',unit:'coil',stock:38,min:50,cost:2150,price:2700}],

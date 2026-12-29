@@ -4,7 +4,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
 <body>
 <script>
-var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
 window.DEMO={id:'ecommerce',version:1,name:'E-commerce store',
 seed:{delivery:{'Inside Dhaka':70,'Outside Dhaka':130},
  products:[

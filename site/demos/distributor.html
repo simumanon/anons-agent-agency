@@ -4,7 +4,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
 <body>
 <script>
-var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
 window.DEMO={id:'distributor',version:1,name:'Distributor management',
 seed:{
  products:[{sku:'B-01',name:'Biscuit family pack',ctn:24,price:1680},{sku:'B-02',name:'Cream biscuit 75g',ctn:48,price:960},{sku:'D-01',name:'Mango drink 250ml',ctn:24,price:600},{sku:'N-01',name:'Instant noodles 4-pack',ctn:20,price:1500}],

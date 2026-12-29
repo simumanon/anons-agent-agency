@@ -4,8 +4,8 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
 <body>
 <script>
-var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
-var M=function(n){var d=new Date();d.setDate(5);d.setMonth(d.getMonth()+n);return d.toISOString().slice(0,10)};
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
+var M=function(n){var d=new Date();d.setDate(5);d.setMonth(d.getMonth()+n);return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
 (function(){
 var sizes=[3,3,5,3,5,10,3,5,3,3,5,10,3,3,5,3,20,5,3,5,3,10,3,5];
 var plots=sizes.map(function(k,i){var block=i<12?'A':'B';return{id:block+'-'+String(i%12+1).padStart(2,'0'),block:block,katha:k,rate:k>=10?800000:k===5?720000:680000,status:'Available',facing:i%3===0?'South':i%3===1?'North':'East',road:i%4===0?'40 ft':'25 ft'}});

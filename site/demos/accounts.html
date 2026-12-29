@@ -4,7 +4,7 @@
 <link rel="icon" href="../icon.svg" type="image/svg+xml"><link rel="stylesheet" href="demo.css"></head>
 <body>
 <script>
-var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+var D=function(n){var d=new Date();d.setDate(d.getDate()+n);return (d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'))};
 var ACC=[
  ['1010','Cash in hand','asset'],['1020','Bank account','asset'],['1100','Accounts receivable','asset'],['1200','Office equipment','asset'],
  ['2010','Accounts payable','liability'],['2100','VAT payable','liability'],
